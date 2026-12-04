@@ -88,6 +88,7 @@ func TestFullCLILifecycle(t *testing.T) {
 	assert.Contains(t, out, "kb onboard --prompt")
 	assert.FileExists(t, filepath.Join(fakeHome, ".claude", "rules", "kb.md"))
 	assert.FileExists(t, filepath.Join(fakeHome, ".claude", "commands", "kb-onboard.md"))
+	assert.FileExists(t, filepath.Join(fakeHome, ".claude", "commands", "kb-grill.md"))
 	assert.FileExists(t, filepath.Join(fakeHome, ".gemini", "config", "rules", "kb.md"))
 
 	// 8c. Init with --lang ru creates Russian index header, and kb onboard --prompt discovers existing docs & dated reports
@@ -123,6 +124,19 @@ func TestFullCLILifecycle(t *testing.T) {
 	code, out, errOut = execCLI(ctx, "onboard", "--prompt", "--mode", "deep", "--dir", enRoot)
 	require.Equal(t, 0, code, errOut)
 	assert.Contains(t, out, "DEEP AUDIT MODE")
+
+	// Grill prompt CLI (domain/path targeting + flag validation)
+	code, out, errOut = execCLI(ctx, "grill", "--prompt", "--path", "services/auth", "auth", "--dir", enRoot)
+	require.Equal(t, 0, code, errOut)
+	assert.Contains(t, out, "Mandatory Grill Protocol")
+	assert.Contains(t, out, "services/auth")
+
+	code, _, errOut = execCLI(ctx, "grill", "--yolo", "--permissions", "scoped", "--dir", enRoot)
+	assert.Equal(t, 2, code)
+	assert.Contains(t, errOut, "cannot be used together")
+
+	code, _, _ = execCLI(ctx, "grill", "--prompt", "--path", "../../outside", "--dir", enRoot)
+	assert.Equal(t, 1, code)
 
 	// Cross-language query on 'en' project hints to retry in English instead of --archive
 	code, out, errOut = execCLI(ctx, "find", "блокировка файла", "--dir", enRoot)

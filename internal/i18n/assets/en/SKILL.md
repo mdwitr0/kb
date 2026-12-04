@@ -1,6 +1,6 @@
 ---
 name: kb
-description: "Zero-DB, git-anchored project memory and living spec system (kb.yaml / kb/). Stops CLAUDE.md and AGENTS.md bloat and documentation drift: instant active-canon lookup via kb find, multi-repo subproject aggregation, cold archive isolation, delta specs via kb change, and symbol-level git drift verification via kb check."
+description: "Zero-DB, git-anchored project memory and living spec system (kb.yaml / kb/). Stops CLAUDE.md and AGENTS.md bloat and documentation drift: instant active-canon lookup via kb find, diff-driven requirement & code/doc reconciliation via kb grill, multi-repo subproject aggregation, cold archive isolation, delta specs via kb change, and symbol-level git drift verification via kb check."
 license: MIT
 compatibility: "claude-code codex opencode cursor windsurf pi antigravity"
 ---
@@ -45,6 +45,14 @@ If `kb` is not in `PATH` yet (`command -v kb`), install the static binary first:
 - Architectural rationale ("why") and bans belong in `kb/decisions/` (`kind: decision`). When superseded, set `status: superseded` and `superseded_by: <new-doc>`.
 - Declare `anchors` in spec frontmatter (`path/to/file` or `path/to/file#Symbol`, including paths inside nested subprojects).
 - Run `kb index && kb check` after editing memory. `code-drift` (`suspect`) means anchored code changed in git after `verified_at` and the spec must be re-verified against code.
+
+## Clarifying Requirements & Reconciling Drift (`kb grill`)
+
+When the user wants to clarify business rules, audit a service/domain where docs, mental model, and code may have drifted apart, or run `/kb-grill`:
+1. Run `kb grill --prompt <domain-or-path>` (e.g. `kb grill --prompt billing` or `kb grill --prompt services/billing`).
+2. Perform silent recon across the scoped `kb/` specs, local docs, and source code — do NOT dump a generic code summary.
+3. Ask **strictly one evidence-backed question per turn** citing exact `path:line` behavior and 2–3 numbered options, only where Docs != Code, Code != Code, or risky edge cases exist.
+4. Separate confirmed answers into 3 buckets: verified current code behavior -> `kb/specs/<domain>.md`; rationale/bans -> `kb/decisions/`; places where current code violates business intent -> `kb change new <slug> --domain <domain>` (`changes/<slug>/delta.md` — never write unimplemented wishful rules into `kb/specs/`). Finish with `kb index && kb check --strict && kb status`.
 
 ## Initial Onboarding of an Existing Project (`kb onboard`)
 

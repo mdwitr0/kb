@@ -43,6 +43,9 @@ func Init(rootDir string, opts InitOptions) (InitResult, error) {
 		return InitResult{}, err
 	}
 	rootDir = absRoot
+	if err := os.MkdirAll(rootDir, 0o755); err != nil {
+		return InitResult{}, err
+	}
 	var res InitResult
 
 	var cfg config.Config

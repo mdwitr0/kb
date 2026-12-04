@@ -78,6 +78,10 @@ func Install(opts Options) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
+	grillCmdBody, err := i18n.GrillCommandMarkdown(lang)
+	if err != nil {
+		return Result{}, err
+	}
 
 	var res Result
 	seenFiles := make(map[string]bool)
@@ -120,6 +124,12 @@ func Install(opts Options) (Result, error) {
 			}
 			recordFile(cmdPath)
 
+			grillPath := filepath.Join(home, ".claude", "commands", "kb-grill.md")
+			if err := writeTextAtomic(grillPath, grillCmdBody, 0o644); err != nil {
+				return Result{}, err
+			}
+			recordFile(grillPath)
+
 		case enum.AgentCodex:
 			skillPath := filepath.Join(home, ".codex", "skills", "kb", "SKILL.md")
 			if err := writeTextAtomic(skillPath, skillBody, 0o644); err != nil {
@@ -147,6 +157,12 @@ func Install(opts Options) (Result, error) {
 			}
 			recordFile(cmdPath)
 
+			grillPath := filepath.Join(ocDir, "commands", "kb-grill.md")
+			if err := writeTextAtomic(grillPath, grillCmdBody, 0o644); err != nil {
+				return Result{}, err
+			}
+			recordFile(grillPath)
+
 			agentsPath := filepath.Join(ocDir, "AGENTS.md")
 			if err := upsertMarkedRuleBlock(agentsPath, ruleBody); err != nil {
 				return Result{}, err
@@ -166,6 +182,12 @@ func Install(opts Options) (Result, error) {
 				return Result{}, err
 			}
 			recordFile(promptPath)
+
+			grillPath := filepath.Join(piDir, "prompts", "kb-grill.md")
+			if err := writeTextAtomic(grillPath, grillCmdBody, 0o644); err != nil {
+				return Result{}, err
+			}
+			recordFile(grillPath)
 
 			appendSysPath := filepath.Join(piDir, "APPEND_SYSTEM.md")
 			if err := upsertMarkedRuleBlock(appendSysPath, ruleBody); err != nil {

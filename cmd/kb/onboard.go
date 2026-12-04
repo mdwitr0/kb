@@ -16,7 +16,7 @@ import (
 	"github.com/mdwitr0/kb/internal/workspace"
 )
 
-const claudeScopedTools = "Read,Glob,Grep,Write,Edit,Bash(kb *),Bash(ls *),Bash(git status*),Bash(git ls-files*)"
+const claudeScopedTools = "Read,Glob,Grep,Write,Edit,Bash(kb *),Bash(ls *),Bash(git status*),Bash(git ls-files*),Bash(git log*),Bash(git diff*),Bash(git show*)"
 
 func runOnboard(ctx context.Context, args []string, stdin io.Reader, stdout io.Writer, stderr io.Writer) int {
 	fs := flag.NewFlagSet("onboard", flag.ContinueOnError)

@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/mdwitr0/kb/internal/config"
 	"github.com/mdwitr0/kb/internal/enum"
 	kberrors "github.com/mdwitr0/kb/internal/errors"
 	"github.com/mdwitr0/kb/internal/i18n"
@@ -123,6 +124,7 @@ func TestWizardInteractiveKeystrokesAndCancel(t *testing.T) {
 	require.NoError(t, err)
 	assert.Contains(t, string(claudeSkill), "Память проекта")
 	assert.FileExists(t, filepath.Join(home, ".claude", "commands", "kb-onboard.md"))
+	assert.FileExists(t, filepath.Join(home, ".claude", "commands", "kb-grill.md"))
 
 	// Ctrl+C (\x03) cancels cleanly with ErrCanceled
 	var cancelOut bytes.Buffer
@@ -191,6 +193,39 @@ func TestWizardInteractiveKeystrokesAndCancel(t *testing.T) {
 		EstTokens:     3000,
 	})
 	assert.ErrorIs(t, arrowDeclineErr, kberrors.ErrCanceled)
+
+	// SelectGrillTarget & RunGrillWizard (Russian layout 'н' = confirm, 'й' = cancel)
+	domains, err := config.Load(projDir)
+	require.NoError(t, err)
+	gt, gtErr := setup.SelectGrillTarget(strings.NewReader("\r"), &wizOut, enum.LangRU, domains.Domains)
+	require.NoError(t, gtErr)
+	assert.Equal(t, domains.Domains[0].ID, gt.DomainID)
+
+	gtCustom, gtCustomErr := setup.SelectGrillTarget(strings.NewReader("\x1b[B\rservices/billing\r"), &wizOut, enum.LangEN, domains.Domains[:1])
+	require.NoError(t, gtCustomErr)
+	assert.Equal(t, "services/billing", gtCustom.Custom)
+
+	gPlan, gErr := setup.RunGrillWizard(strings.NewReader("\r\r\rн"), &wizOut, setup.GrillWizardOpts{
+		Language:      enum.LangRU,
+		TargetLabel:   "billing",
+		AvailableCLIs: []enum.AgentTarget{enum.AgentClaude},
+		CanonCount:    1,
+		CodeCount:     6,
+		DriftCount:    1,
+		CodeBytes:     18000,
+		EstTokens:     7000,
+	})
+	require.NoError(t, gErr)
+	assert.Equal(t, enum.AgentClaude, gPlan.Agent)
+	assert.Equal(t, enum.PermScoped, gPlan.Perms)
+	assert.Equal(t, "sonnet", gPlan.Model)
+
+	_, gCancelErr := setup.RunGrillWizard(strings.NewReader("й"), &wizOut, setup.GrillWizardOpts{
+		Language:      enum.LangRU,
+		TargetLabel:   "billing",
+		AvailableCLIs: []enum.AgentTarget{enum.AgentClaude},
+	})
+	assert.ErrorIs(t, gCancelErr, kberrors.ErrCanceled)
 }
 
 func TestTopLevelAssetsMatchEmbeddedEnglishCanon(t *testing.T) {

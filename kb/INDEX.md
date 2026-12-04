@@ -20,7 +20,7 @@ Triggers: setup, install, wizard, tui, keys, i18n, skill, rule, agents
 - [spec] `kb/specs/setup.md` — Installer, Agent Targets & TUI (Binary installation, embedded bilingual skills/rules/commands, per-agent installation paths, marked rule-bl...)
 
 ## Onboarding & E2E Verification (`onboarding`)
-Triggers: onboard, prompt, tokens, permissions, yolo, scoped, e2e, testing
+Triggers: onboard, grill, clarify, prompt, tokens, permissions, yolo, scoped, e2e, testing
 
 - [spec] `kb/specs/onboarding.md` — Onboarding & E2E Verification (Repository inventory, token estimation, docs-first vs deep onboarding modes, per-agent permission tiers, CL...)
 - [decision] `kb/decisions/002-token-safe-onboarding-and-layout-tui.md` — Token-Safe Onboarding Defaults and Layout-Independent TUI (Why kb onboard defaults to docs-first + scoped permissions with upfront token estimates, and why TUI maps p...)

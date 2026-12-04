@@ -69,6 +69,6 @@ verified_at: 2026-12-04
 ## Workspace Initialization, Inbox & Delta Specs
 
 - `kb init` is idempotent: creates `kb/{specs,decisions,runbooks,inbox.md}`, `changes/`, `archive/{reports,features}`, adds `archive/` to `.rgignore`, symlinks `AGENTS.md` and `GEMINI.md` to `CLAUDE.md` (backing up diverging mirror files to `archive/kb-backup-<unix>/`), optionally installs `# kb-pre-commit-gate` (`kb check --quiet`) in git hooks, and builds `kb/INDEX.md`.
-- `kb note` normalizes whitespace and appends `- [YYYY-MM-DD HH:MM] [<domain|general>] <fact>` to `kb/inbox.md` under exclusive `syscall.Flock` (`LOCK_EX`) + `f.Sync()`.
+- `kb note` normalizes whitespace and appends `- [YYYY-MM-DD HH:MM] [<domain|general>] <fact>` to `kb/inbox.md` under exclusive file lock (`flock` on Unix, `LockFileEx` on Windows) + `f.Sync()`.
 - `kb change new <slug> --domain <id>` validates slug `^[a-z0-9][a-z0-9-]{1,62}$` and creates `changes/<slug>/delta.md` with `ADDED` / `MODIFIED` / `REMOVED` sections.
 - `kb change sync <slug>` verifies at least one non-empty delta item (>= 3 runes), checks that the target spec's `verified_at` is present and `>= created_at`, scans canon for errors, moves `changes/<slug>` to `archive/features/YYYY-MM-DD-<slug>`, and rebuilds `kb/INDEX.md`.

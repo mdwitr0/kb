@@ -8,6 +8,7 @@ triggers: ["cli", "commands", "flags", "kb.yaml", "config", "FindRoot", "exit-co
 anchors:
   - "cmd/kb/main.go"
   - "cmd/kb/cli.go#RunWithStdin"
+  - "cmd/kb/grill.go#runGrill"
   - "cmd/kb/commands.go#runNote"
   - "internal/config/config.go#FindRoot"
   - "internal/config/config.go#Load"
@@ -25,6 +26,7 @@ verified_at: 2026-12-04
   - `version`, `-v`, `--version` — prints `kb <version>` (default `"0.1.0"`, overridable via `-ldflags "-X main.version=..."`) and returns `0`.
   - `setup`, `install` — interactive TUI or headless installer (`--yes`/`-y`, `--lang`, `--agents`, `--home`, `--bin-dir`, `--no-bin`, `--init-project`, `--dir`).
   - `onboard` — project inventory, token estimate, and agent launcher or prompt generator (`--dir`, `--prompt`, `--mode`, `--permissions`, `--yolo`, `--agent`, `--model`, `--effort`, `--non-interactive`).
+  - `grill`, `clarify`, `interview` — diff-driven interactive domain/service reconciliation (`--dir`, `--domain`, `--path`, `--prompt`, `--permissions`, `--yolo`, `--agent`, `--model`, `--effort`, `[target]`).
   - `init` — idempotent workspace skeleton creation (`--dir`, `--name`, `--lang`, `--no-mirrors`, `--hook`).
   - `index` — rebuild `kb/INDEX.md` from active canon frontmatter (`--dir`).
   - `check` — validate budgets, mirrors, anchors, git drift, subprojects, stray reports, and index freshness (`--dir`, `--strict`, `--quiet`).

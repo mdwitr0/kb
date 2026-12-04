@@ -43,3 +43,21 @@ func OnboardCommandMarkdown(lang enum.Lang) (string, error) {
 	}
 	return string(raw), nil
 }
+
+func GrillCommandMarkdown(lang enum.Lang) (string, error) {
+	p := fmt.Sprintf("assets/%s/command-grill.md", normalizeLang(lang))
+	raw, err := embeddedFS.ReadFile(p)
+	if err != nil {
+		return "", err
+	}
+	return string(raw), nil
+}
+
+func GrillProtocolMarkdown(lang enum.Lang) (string, error) {
+	p := fmt.Sprintf("assets/%s/grill-protocol.md", normalizeLang(lang))
+	raw, err := embeddedFS.ReadFile(p)
+	if err != nil {
+		return "", err
+	}
+	return string(raw), nil
+}

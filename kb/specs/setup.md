@@ -31,7 +31,7 @@ verified_at: 2026-12-04
 
 ## Embedded Bilingual Assets (`internal/i18n`)
 
-- `internal/i18n/assets.go` embeds `assets/en/{SKILL.md,rule.md,command-onboard.md}` and `assets/ru/{SKILL.md,rule.md,command-onboard.md}` via `//go:embed assets/*` so the static binary needs no runtime data files.
+- `internal/i18n/assets.go` embeds `assets/{en,ru}/{SKILL.md,rule.md,command-onboard.md,command-grill.md,grill-protocol.md}` via `//go:embed assets/*` so the static binary needs no runtime data files.
 - `internal/i18n/labels.go` provides localized (`en` / `ru`) strings for default domains, `kb/inbox.md`, `kb/INDEX.md`, and `CLAUDE.md` stub generation.
 - Root `skills/kb/SKILL.md` and `rules/kb.md` mirror the English embedded assets for direct repository inspection.
 
@@ -41,10 +41,10 @@ verified_at: 2026-12-04
 
 | Target | Aliases | Installed Files |
 |---|---|---|
-| `claude` | `claude-code` | `~/.claude/skills/kb/SKILL.md`, `~/.claude/rules/kb.md`, `~/.claude/commands/kb-onboard.md` |
+| `claude` | `claude-code` | `~/.claude/skills/kb/SKILL.md`, `~/.claude/rules/kb.md`, `~/.claude/commands/{kb-onboard,kb-grill}.md` |
 | `codex` | `openai-codex` | `~/.codex/skills/kb/SKILL.md`, marked block in `~/.codex/AGENTS.md` |
-| `opencode` | `open-code` | `~/.config/opencode/skills/kb/SKILL.md`, `~/.config/opencode/commands/kb-onboard.md`, marked block in `~/.config/opencode/AGENTS.md` |
-| `pi` | `pi-coding-agent` | `~/.pi/agent/skills/kb/SKILL.md`, `~/.pi/agent/prompts/kb-onboard.md`, marked block in `~/.pi/agent/APPEND_SYSTEM.md` |
+| `opencode` | `open-code` | `~/.config/opencode/skills/kb/SKILL.md`, `~/.config/opencode/commands/{kb-onboard,kb-grill}.md`, marked block in `~/.config/opencode/AGENTS.md` |
+| `pi` | `pi-coding-agent` | `~/.pi/agent/skills/kb/SKILL.md`, `~/.pi/agent/prompts/{kb-onboard,kb-grill}.md`, marked block in `~/.pi/agent/APPEND_SYSTEM.md` |
 | `agy` | `antigravity`, `gemini` | `~/.agents/skills/kb/SKILL.md`, `~/.gemini/config/rules/kb.md` (with `trigger: always_on` frontmatter) |
 | `generic` | `agents` | `~/.agents/skills/kb/SKILL.md` (Cursor / Windsurf / Cline) |
 

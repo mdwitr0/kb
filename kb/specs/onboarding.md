@@ -4,13 +4,17 @@ domain: "onboarding"
 kind: spec
 status: active
 description: "Repository inventory, token estimation, docs-first vs deep onboarding modes, per-agent permission tiers, CLI invocation mapping, and live E2E test harness."
-triggers: ["onboard", "prompt", "tokens", "docs", "deep", "scoped", "yolo", "e2e", "test"]
+triggers: ["onboard", "grill", "clarify", "prompt", "tokens", "docs", "deep", "scoped", "yolo", "e2e", "test"]
 anchors:
   - "cmd/kb/onboard.go#runOnboard"
   - "cmd/kb/onboard.go#buildAgentCommand"
+  - "cmd/kb/grill.go#runGrill"
   - "internal/workspace/onboard.go#InspectForOnboarding"
   - "internal/workspace/onboard.go#RenderOnboardPrompt"
+  - "internal/workspace/grill.go#InspectForGrill"
+  - "internal/workspace/grill-prompt.go#RenderGrillPrompt"
   - "internal/setup/onboard.go#RunOnboardWizard"
+  - "internal/setup/grill.go#RunGrillWizard"
   - "test/e2e_test.go"
   - "Makefile"
 verified_at: 2026-12-04
@@ -38,11 +42,21 @@ verified_at: 2026-12-04
   - `yolo`: skips all permission prompts (trusted repos only).
   - `prompt`: standard interactive approvals on every step.
 - Exact CLI flag mapping per agent:
-  - **Claude (`claude`):** `scoped` -> `--permission-mode acceptEdits --allowedTools "Read,Glob,Grep,Write,Edit,Bash(kb *),Bash(ls *),Bash(git status*),Bash(git ls-files*)"`; `yolo` -> `--dangerously-skip-permissions`; supports `--model`, `--effort`, and `-p` for non-interactive.
+  - **Claude (`claude`):** `scoped` -> `--permission-mode acceptEdits --allowedTools "Read,Glob,Grep,Write,Edit,Bash(kb *),Bash(ls *),Bash(git status*),Bash(git ls-files*),Bash(git log*),Bash(git diff*),Bash(git show*)"`; `yolo` -> `--dangerously-skip-permissions`; supports `--model`, `--effort`, and `-p` for non-interactive.
   - **Codex (`codex`):** `scoped` -> `-s workspace-write --approve-for-me`; `yolo` -> `--dangerously-bypass-approvals-and-sandbox`; prepends `exec` for non-interactive; supports `--model`.
   - **OpenCode (`opencode`):** interactive uses `--auto` (for `scoped`/`yolo`) and `--prompt <prompt>`; non-interactive uses `run [--model <m>] <prompt>`.
   - **Pi (`pi`):** supports `--model` and `-p` for non-interactive (no extra permission flags).
   - **AGY (`agy`):** `scoped` -> `--mode accept-edits`; `yolo` -> `--dangerously-skip-permissions`; supports `--model`, `--effort`, `-p` (non-interactive) vs `-i` (interactive).
+
+## Diff-Driven Domain Reconciliation (`kb grill`)
+
+- `InspectForGrill` (`internal/workspace/grill.go`) scopes inspection to a single domain, subdirectory (`--path`), or topic keyword without scanning unrelated services:
+  - Resolves `--domain`, exact domain IDs, synonym/trigger matches (`parser.ExpandQueryTerms`), and safe root-bounded focus paths (`resolveSafeFocusRel` rejects traversal outside root).
+  - Collects active `kb/` docs, `code-drift` and `anchor-*` findings (`checkDocsMetadataAndAnchors`), recent `git log` commits since `verified_at` (`collectDriftLogs`), unmerged `kb/inbox.md` notes, open `changes/*/delta.md` files, local `.md` docs, and up to `250` source files (`maxGrillCodeFiles`).
+- `RenderGrillPrompt` (`internal/workspace/grill-prompt.go`) renders the 3-phase protocol from `internal/i18n/assets/{en,ru}/grill-protocol.md`:
+  1. Silent recon across `Docs vs. Code`, `Code vs. Code`, and risky edge cases.
+  2. Strictly **one evidence-backed question per turn** with `path:line` citations and numbered options.
+  3. Three-bucket resolution: verified current code -> `kb/specs/<domain>.md`; rationale/bans -> `kb/decisions/`; code-vs-intent gaps -> `changes/<slug>/delta.md` via `kb change new` (never writing unimplemented rules into `kb/specs/`).
 
 ## Build, Lint & E2E Test Harness
 

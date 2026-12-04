@@ -89,6 +89,7 @@ flowchart LR
 | **Isolates old postmortems** | No | Archives change folders | Closes issues | Often retrieves stale chunks | **Yes (`.rgignore` + active-only `kb find`)** |
 | **Multi-repo root override** | Manual copy-paste | Per-repo | Per-repo / Dolt | External index | **Built-in (`kb subprojects` + upward root walk)** |
 | **Token-safe brownfield onboarding** | Manual | Manual / slash cmd | N/A | Full-repo embedding | **Built-in (`kb onboard` with token estimate)** |
+| **Diff-driven spec/code/intent grill** | Manual | Slash prompts | N/A | No | **Built-in (`kb grill` / `/kb-grill` + 3-bucket split)** |
 | **Runtime dependencies** | None | Node.js (`npm`) | Go / Dolt | Docker + DB + API keys | **Single static binary (`0` runtime deps)** |
 
 > **Using `kb` + `Beads` together:** They solve orthogonal halves of agent memory. Use **`Beads` (`bd`)** for *execution state* (what tasks exist, what blocks what) and **`kb`** for *system knowledge* (how billing, auth, and deployment work today, verified against Git).
@@ -101,10 +102,10 @@ flowchart LR
 
 `kb setup` opens a keyboard-friendly TUI (supports both QWERTY and ЙЦУКЕН layouts out of the box) that detects installed harnesses and wires up the `kb` skill, `/kb-onboard` slash command, and root-precedence rules:
 
-- **Claude Code** (`~/.claude/skills/kb` + `~/.claude/rules/kb.md` + `/kb-onboard`)
+- **Claude Code** (`~/.claude/skills/kb` + `~/.claude/rules/kb.md` + `/kb-onboard` + `/kb-grill`)
 - **OpenAI Codex** (`~/.codex/skills/kb` + `~/.codex/AGENTS.md`)
-- **OpenCode** (`~/.config/opencode/skills/kb` + `AGENTS.md`)
-- **Pi (`pi-coding-agent`)** (`~/.pi/agent/skills/kb` + `APPEND_SYSTEM.md`)
+- **OpenCode** (`~/.config/opencode/skills/kb` + `AGENTS.md` + `/kb-onboard` + `/kb-grill`)
+- **Pi (`pi-coding-agent`)** (`~/.pi/agent/skills/kb` + `APPEND_SYSTEM.md` + `/kb-onboard` + `/kb-grill`)
 - **Antigravity (`agy`)** (`~/.agents/skills/kb` + `~/.gemini/config/rules/kb.md`)
 - **Cursor / Windsurf / Cline** (`~/.agents/skills/kb`)
 
@@ -127,6 +128,17 @@ Already inside an agent chat? Just tell your agent:
 ```text
 Run kb onboard --prompt and populate kb
 ```
+
+### 3. Reconcile business rules vs. actual code (`kb grill`)
+
+When your mental model, old docs, and real service code (e.g., billing or auth) may have drifted apart, auto-documenting from code blindly risks enshrining accidental bugs as "official rules". Run a focused grill on one domain or folder:
+
+```bash
+kb grill billing
+# or inside an open agent chat:  /kb-grill billing
+```
+
+`kb grill` silently cross-checks `kb/specs/`, local docs, `code-drift` git commits, and source files, skips everything unambiguous, and asks **one evidence-backed `path:line` question at a time** only where contradictions or edge cases exist — then splits outcomes cleanly into `kb/specs/` (current code reality), `kb/decisions/` (rationale), and `changes/<slug>/delta.md` (bugs/gaps where code violates your business rule).
 
 ---
 
@@ -173,6 +185,7 @@ For every path in `anchors`, `kb check` locates the nearest `.git` repository (s
 | `kb setup [--yes] [--lang en\|ru] [--agents list]` | Interactive TUI installer (or headless setup with `--yes`) |
 | `kb init [--lang en\|ru] [--name <proj>] [--hook]` | Initialize `kb` skeleton, symlinks, `.rgignore`, and optional pre-commit hook |
 | `kb onboard [--mode docs\|deep] [--yolo] [--model <id>] [--prompt]` | Estimate token cost, pick model & permission tier, and migrate docs into `kb/` |
+| `kb grill [--domain <id>] [--path <dir>] [--prompt] [target]` | Diff-driven 1-by-1 interview to reconcile business intent, docs, and code |
 | `kb find [--domain <id>] [--archive] <query>` | Search active canon sections (`< 40 ms`, EN/RU stemming + project synonyms) |
 | `kb note [--domain <id>] <fact>` | Concurrency-safe (`flock`) one-line append to `kb/inbox.md` |
 | `kb index` | Rebuild `kb/INDEX.md` from canon frontmatter and `extra_canon` globs |

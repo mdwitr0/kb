@@ -14,7 +14,7 @@ import (
 	"github.com/mdwitr0/kb/internal/workspace"
 )
 
-var version = "0.1.0"
+var version = "0.2.0"
 
 func Run(ctx context.Context, args []string, stdout io.Writer, stderr io.Writer) int {
 	return RunWithStdin(ctx, args, strings.NewReader(""), stdout, stderr)
@@ -40,6 +40,8 @@ func RunWithStdin(ctx context.Context, args []string, stdin io.Reader, stdout io
 		return runSetup(rest, stdin, stdout, stderr)
 	case "onboard":
 		return runOnboard(ctx, rest, stdin, stdout, stderr)
+	case "grill", "clarify", "interview":
+		return runGrill(ctx, rest, stdin, stdout, stderr)
 	case "init":
 		return runInit(rest, stdout, stderr)
 	case "index":
@@ -285,6 +287,7 @@ Usage:
   kb setup [--yes] [--lang en|ru] [--agents list]      Interactive TUI installer for agent skills & rules
   kb init [--lang en|ru] [--name <proj>] [--hook]      Initialize kb skeleton in a project
   kb onboard [--mode docs|deep] [--yolo] [--prompt]    Analyze existing project docs & code and populate kb/
+  kb grill [--domain <id>] [--path <dir>] [target]     Diff-driven interview to reconcile specs, code & intent
   kb index                                             Rebuild kb/INDEX.md from canon headers
   kb check [--strict] [--quiet]                        Verify budgets, mirrors, code anchors, and drift
   kb find [--domain <id>] [--archive] <query>          Search active canon (or archive with --archive)
