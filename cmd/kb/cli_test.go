@@ -125,17 +125,22 @@ func TestFullCLILifecycle(t *testing.T) {
 	require.Equal(t, 0, code, errOut)
 	assert.Contains(t, out, "DEEP AUDIT MODE")
 
-	// Grill prompt CLI (domain/path targeting + flag validation)
-	code, out, errOut = execCLI(ctx, "grill", "--prompt", "--path", "services/auth", "auth", "--dir", enRoot)
+	// Grill prompt CLI + deterministic kb context CLI
+	code, out, errOut = execCLI(ctx, "grill", "--prompt", "auth tokens and login", "--dir", enRoot)
 	require.Equal(t, 0, code, errOut)
 	assert.Contains(t, out, "Mandatory Grill Protocol")
-	assert.Contains(t, out, "services/auth")
+	assert.Contains(t, out, "kb context")
+
+	code, out, errOut = execCLI(ctx, "context", "services/auth", "--dir", enRoot)
+	require.Equal(t, 0, code, errOut)
+	assert.Contains(t, out, "# kb Context for `services/auth`")
+	assert.Contains(t, out, "UNCOVERED")
 
 	code, _, errOut = execCLI(ctx, "grill", "--yolo", "--permissions", "scoped", "--dir", enRoot)
 	assert.Equal(t, 2, code)
 	assert.Contains(t, errOut, "cannot be used together")
 
-	code, _, _ = execCLI(ctx, "grill", "--prompt", "--path", "../../outside", "--dir", enRoot)
+	code, _, _ = execCLI(ctx, "context", "../../outside", "--dir", enRoot)
 	assert.Equal(t, 1, code)
 
 	// Cross-language query on 'en' project hints to retry in English instead of --archive

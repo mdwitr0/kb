@@ -207,13 +207,11 @@ func TestWizardInteractiveKeystrokesAndCancel(t *testing.T) {
 
 	gPlan, gErr := setup.RunGrillWizard(strings.NewReader("\r\r\rн"), &wizOut, setup.GrillWizardOpts{
 		Language:      enum.LangRU,
-		TargetLabel:   "billing",
+		TargetLabel:   "мой биллинг",
 		AvailableCLIs: []enum.AgentTarget{enum.AgentClaude},
-		CanonCount:    1,
-		CodeCount:     6,
-		DriftCount:    1,
-		CodeBytes:     18000,
-		EstTokens:     7000,
+		CanonCount:    6,
+		SubCount:      12,
+		EstTokens:     2500,
 	})
 	require.NoError(t, gErr)
 	assert.Equal(t, enum.AgentClaude, gPlan.Agent)

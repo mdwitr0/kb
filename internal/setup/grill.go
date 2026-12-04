@@ -32,9 +32,7 @@ type GrillWizardOpts struct {
 	PresetModel   string
 	PresetEffort  string
 	CanonCount    int
-	CodeCount     int
-	DriftCount    int
-	CodeBytes     int64
+	SubCount      int
 	EstTokens     int
 }
 
@@ -42,15 +40,15 @@ func SelectGrillTarget(in io.Reader, out io.Writer, lang enum.Lang, domains []co
 	ui := newTermUI(in, out, true)
 	ru := lang == enum.LangRU
 
-	title := "Select domain or service area to grill"
-	customLabel := "Enter custom directory, service, or topic..."
-	customDetail := "e.g. services/billing, auth, webhook retries"
-	customPrompt := "Target domain, directory, or topic"
+	title := "What do you want to grill / reconcile?"
+	customLabel := "Describe in your own words (service, topic, or path)..."
+	customDetail := "Agent resolves exact path via project map & runs kb context <path>"
+	customPrompt := "Service, topic, or directory (e.g. billing, wallet in partners)"
 	if ru {
-		title = "Выбери домен или сервис для допроса (kb grill)"
-		customLabel = "Указать подпапку, сервис или тему вручную..."
-		customDetail = "Например: services/billing, оплаты, ретраи вебхуков"
-		customPrompt = "Домен, путь к сервису или тема"
+		title = "Что хочешь уточнить и сверить с кодом (kb grill)?"
+		customLabel = "Описать своими словами (сервис, тема или путь)..."
+		customDetail = "Агент сам найдёт точную папку по карте и снимет срез через kb context"
+		customPrompt = "Сервис, тема или папка (например: биллинг, выплаты, wallet)"
 	}
 
 	var choices []Choice
@@ -90,13 +88,12 @@ func RunGrillWizard(in io.Reader, out io.Writer, opts GrillWizardOpts) (GrillPla
 	ui := newTermUI(in, out, true)
 	ru := opts.Language == enum.LangRU
 
-	codeKB := float64(opts.CodeBytes) / 1024.0
 	if ru {
-		_, _ = fmt.Fprintf(out, "\n%s [%s] · %d спек в kb/, %d файлов кода (~%.1f КБ, ~%dk токенов) · дрейф/якоря: %d\n\n",
-			ui.bold("Прицел kb grill:"), opts.TargetLabel, opts.CanonCount, opts.CodeCount, codeKB, (opts.EstTokens+999)/1000, opts.DriftCount)
+		_, _ = fmt.Fprintf(out, "\n%s %q · карта: %d спек, %d подпроектов (старт ~%dk токенов; точный срез агент снимет сам через kb context)\n\n",
+			ui.bold("Запрос kb grill:"), opts.TargetLabel, opts.CanonCount, opts.SubCount, (opts.EstTokens+999)/1000)
 	} else {
-		_, _ = fmt.Fprintf(out, "\n%s [%s] · %d kb specs, %d code files (~%.1f KB, ~%dk tokens) · drift/anchor signals: %d\n\n",
-			ui.bold("kb grill scope:"), opts.TargetLabel, opts.CanonCount, opts.CodeCount, codeKB, (opts.EstTokens+999)/1000, opts.DriftCount)
+		_, _ = fmt.Fprintf(out, "\n%s %q · map: %d specs, %d subprojects (~%dk start tokens; agent pulls exact slice via kb context)\n\n",
+			ui.bold("kb grill request:"), opts.TargetLabel, opts.CanonCount, opts.SubCount, (opts.EstTokens+999)/1000)
 	}
 
 	var plan GrillPlan
@@ -146,9 +143,9 @@ func RunGrillWizard(in io.Reader, out io.Writer, opts GrillWizardOpts) (GrillPla
 	if plan.Effort != "" {
 		summary += " --effort " + plan.Effort
 	}
-	confirmTitle := fmt.Sprintf("Start interactive grill [%s] via %s (perms: %s)?", opts.TargetLabel, summary, plan.Perms)
+	confirmTitle := fmt.Sprintf("Start interactive grill (%s) via %s (perms: %s)?", opts.TargetLabel, summary, plan.Perms)
 	if ru {
-		confirmTitle = fmt.Sprintf("Начать допрос [%s] через %s (права: %s)?", opts.TargetLabel, summary, plan.Perms)
+		confirmTitle = fmt.Sprintf("Начать допрос (%s) через %s (права: %s)?", opts.TargetLabel, summary, plan.Perms)
 	}
 	ok, err := ui.confirm(confirmTitle, true, ru)
 	if err != nil {

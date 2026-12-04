@@ -9,6 +9,7 @@ anchors:
   - "cmd/kb/main.go"
   - "cmd/kb/cli.go#RunWithStdin"
   - "cmd/kb/grill.go#runGrill"
+  - "cmd/kb/commands.go#runContext"
   - "cmd/kb/commands.go#runNote"
   - "internal/config/config.go#FindRoot"
   - "internal/config/config.go#Load"
@@ -23,10 +24,11 @@ verified_at: 2026-12-04
 - Binary entrypoint `cmd/kb/main.go` delegates to `RunWithStdin(ctx, os.Args[1:], os.Stdin, os.Stdout, os.Stderr)` and exits with its return code.
 - Supported subcommands and aliases:
   - `help`, `-h`, `--help` (also empty args) — prints usage and returns `0`.
-  - `version`, `-v`, `--version` — prints `kb <version>` (default `"0.1.0"`, overridable via `-ldflags "-X main.version=..."`) and returns `0`.
+  - `version`, `-v`, `--version` — prints `kb <version>` (default `"0.3.0"`, overridable via `-ldflags "-X main.version=..."`) and returns `0`.
   - `setup`, `install` — interactive TUI or headless installer (`--yes`/`-y`, `--lang`, `--agents`, `--home`, `--bin-dir`, `--no-bin`, `--init-project`, `--dir`).
   - `onboard` — project inventory, token estimate, and agent launcher or prompt generator (`--dir`, `--prompt`, `--mode`, `--permissions`, `--yolo`, `--agent`, `--model`, `--effort`, `--non-interactive`).
-  - `grill`, `clarify`, `interview` — diff-driven interactive domain/service reconciliation (`--dir`, `--domain`, `--path`, `--prompt`, `--permissions`, `--yolo`, `--agent`, `--model`, `--effort`, `[target]`).
+  - `grill`, `clarify`, `interview` — diff-driven interactive domain/service reconciliation (`--dir`, `--domain`, `--path`, `--prompt`, `--permissions`, `--yolo`, `--agent`, `--model`, `--effort`, `[request]`).
+  - `context`, `ctx` — deterministic path-scoped context (`--dir`, `<path...>`): governing `kb/` specs, `code-drift` git commits since `verified_at`, unmerged `kb/inbox.md` notes, open `changes/` deltas, and local `.md` docs.
   - `init` — idempotent workspace skeleton creation (`--dir`, `--name`, `--lang`, `--no-mirrors`, `--hook`).
   - `index` — rebuild `kb/INDEX.md` from active canon frontmatter (`--dir`).
   - `check` — validate budgets, mirrors, anchors, git drift, subprojects, stray reports, and index freshness (`--dir`, `--strict`, `--quiet`).

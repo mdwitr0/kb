@@ -1,8 +1,9 @@
 ---
-description: "Diff-driven interactive interview to reconcile business intent, docs, and source code for a domain or service (e.g. /kb-grill billing)"
+description: "Diff-driven interactive interview to reconcile business intent, docs, and source code for a service or topic (e.g. /kb-grill billing)"
 ---
 
-Run `kb grill --prompt $ARGUMENTS` in the current workspace (if `$ARGUMENTS` is empty and it is unclear which domain or service the user wants to clarify, run `kb status` first and ask which domain/directory to grill). Follow the generated 3-phase protocol strictly:
-1. Perform silent recon comparing `kb/` specs, local docs, and actual source code in the target scope (do not dump a code summary).
-2. Ask **one concrete evidence-backed question at a time** citing exact `path:line` behavior and 2–3 numbered options, waiting for the user's answer on each turn.
-3. Separate outcomes cleanly: confirmed current behavior goes into `kb/specs/<domain>.md`, rationale/bans go into `kb/decisions/`, and places where current code violates business intent go into `changes/<slug>/delta.md` via `kb change new` (never write unimplemented wishful behavior into `kb/specs/`). Finish with `kb index && kb check --strict && kb status`.
+Run `kb grill --prompt "$ARGUMENTS"` in the current workspace (if `$ARGUMENTS` is empty and the target topic is unclear, run `kb status` and ask what service or topic to grill). Follow all 4 phases from the generated prompt strictly:
+1. Map the user's words to the exact service directory via the project map, then run `kb context <resolved-path>` to pull governing `kb/` specs, `code-drift` git commits since `verified_at`, inbox notes, and local docs for **only that path**.
+2. Perform silent recon comparing docs vs. actual source code inside `<resolved-path>` (do not dump a code summary).
+3. Ask **strictly one evidence-backed question per turn** citing exact `path:line` behavior and 2–3 numbered options, waiting for the user's answer on each turn.
+4. Separate outcomes cleanly: confirmed current behavior -> `kb/specs/<domain>.md`; rationale/bans -> `kb/decisions/`; code bugs/gaps violating business intent -> `changes/<slug>/delta.md` via `kb change new` (never write unimplemented wishful rules into `kb/specs/`). Finish with `kb index && kb check --strict && kb status`.

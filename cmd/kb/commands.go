@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"time"
 	"unicode"
@@ -186,6 +187,36 @@ func runSubprojects(ctx context.Context, args []string, stdout io.Writer, stderr
 	if hasErr {
 		return 1
 	}
+	return 0
+}
+
+func runContext(ctx context.Context, args []string, stdout io.Writer, stderr io.Writer) int {
+	fs := flag.NewFlagSet("context", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	dir := fs.String("dir", ".", "working directory inside project")
+	if err := fs.Parse(reorderFlags(args, map[string]bool{"dir": true})); err != nil {
+		return 2
+	}
+	startDir := *dir
+	if startDir == "" || startDir == "." {
+		if wd, werr := os.Getwd(); werr == nil {
+			startDir = wd
+		}
+	}
+	rootDir, cfg, err := resolveProject(startDir)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "error: %v\n", err)
+		return 1
+	}
+	rep, err := workspace.InspectPathContext(ctx, rootDir, cfg, workspace.ContextOptions{
+		StartDir: startDir,
+		Paths:    fs.Args(),
+	})
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "error: %v\n", err)
+		return 1
+	}
+	_, _ = io.WriteString(stdout, workspace.FormatPathContext(rep, cfg.Language == enum.LangRU))
 	return 0
 }
 

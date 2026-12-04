@@ -141,17 +141,15 @@ func runGrill(ctx context.Context, args []string, stdin io.Reader, stdout io.Wri
 	if isTTY {
 		wPlan, wErr := setup.RunGrillWizard(stdin, stdout, setup.GrillWizardOpts{
 			Language:      cfg.Language,
-			TargetLabel:   audit.TargetLabel,
+			TargetLabel:   audit.TargetRequest,
 			AvailableCLIs: detectInstalledAgentCLIs(),
 			PresetAgent:   presetAgent,
 			PresetPerms:   presetPerms,
 			PresetModel:   strings.TrimSpace(*modelRaw),
 			PresetEffort:  strings.TrimSpace(*effortRaw),
 			CanonCount:    len(audit.CanonDocs),
-			CodeCount:     len(audit.CodeFiles),
-			DriftCount:    len(audit.DriftFindings),
-			CodeBytes:     audit.CodeBytes,
-			EstTokens:     audit.EstimatedReadTokens(),
+			SubCount:      len(audit.Subprojects),
+			EstTokens:     audit.EstimatedStartTokens(),
 		})
 		if wErr != nil {
 			if errors.Is(wErr, kberrors.ErrCanceled) {
@@ -188,7 +186,7 @@ func runGrill(ctx context.Context, args []string, stdin io.Reader, stdout io.Wri
 		return 1
 	}
 	if _, lookErr := exec.LookPath(binName); lookErr != nil {
-		_, _ = fmt.Fprintf(stderr, "error: CLI %q not found in PATH (use 'kb grill --prompt %s' instead)\n", binName, audit.TargetLabel)
+		_, _ = fmt.Fprintf(stderr, "error: CLI %q not found in PATH (use 'kb grill --prompt %q' instead)\n", binName, audit.TargetRequest)
 		return 1
 	}
 

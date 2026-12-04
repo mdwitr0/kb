@@ -134,11 +134,11 @@ Run kb onboard --prompt and populate kb
 When your mental model, old docs, and real service code (e.g., billing or auth) may have drifted apart, auto-documenting from code blindly risks enshrining accidental bugs as "official rules". Run a focused grill on one domain or folder:
 
 ```bash
-kb grill billing
-# or inside an open agent chat:  /kb-grill billing
+kb grill "billing and payouts"
+# or inside an open agent chat:  /kb-grill billing and payouts
 ```
 
-`kb grill` silently cross-checks `kb/specs/`, local docs, `code-drift` git commits, and source files, skips everything unambiguous, and asks **one evidence-backed `path:line` question at a time** only where contradictions or edge cases exist — then splits outcomes cleanly into `kb/specs/` (current code reality), `kb/decisions/` (rationale), and `changes/<slug>/delta.md` (bugs/gaps where code violates your business rule).
+Instead of guessing folders by regex or dumping unrelated files into context, `kb grill` gives the agent a compact project map: the agent maps your words to the exact service folder, runs **`kb context <service-path>`** to pull governing `kb/` specs and exact `code-drift` git commits for *only* that service, cross-checks the code silently, and asks **one evidence-backed `path:line` question at a time** — then splits outcomes cleanly into `kb/specs/` (current code reality), `kb/decisions/` (rationale), and `changes/<slug>/delta.md` (bugs/gaps where code violates your business rule).
 
 ---
 
@@ -185,7 +185,8 @@ For every path in `anchors`, `kb check` locates the nearest `.git` repository (s
 | `kb setup [--yes] [--lang en\|ru] [--agents list]` | Interactive TUI installer (or headless setup with `--yes`) |
 | `kb init [--lang en\|ru] [--name <proj>] [--hook]` | Initialize `kb` skeleton, symlinks, `.rgignore`, and optional pre-commit hook |
 | `kb onboard [--mode docs\|deep] [--yolo] [--model <id>] [--prompt]` | Estimate token cost, pick model & permission tier, and migrate docs into `kb/` |
-| `kb grill [--domain <id>] [--path <dir>] [--prompt] [target]` | Diff-driven 1-by-1 interview to reconcile business intent, docs, and code |
+| `kb grill [--domain <id>] [--path <dir>] [--prompt] [request]` | Diff-driven 1-by-1 interview to reconcile business intent, docs, and code |
+| `kb context <path...>` | Deterministic slice for exact path(s): governing `kb/` specs, `code-drift` commits, inbox notes, and open deltas |
 | `kb find [--domain <id>] [--archive] <query>` | Search active canon sections (`< 40 ms`, EN/RU stemming + project synonyms) |
 | `kb note [--domain <id>] <fact>` | Concurrency-safe (`flock`) one-line append to `kb/inbox.md` |
 | `kb index` | Rebuild `kb/INDEX.md` from canon frontmatter and `extra_canon` globs |
