@@ -2,9 +2,7 @@
 
 # kb
 
-**Full file-system freedom for AI coding agents — with Git-enforced documentation discipline.**
-
-No MCP servers, vector RAG, or external wikis getting in your agent's way. One static Go binary at your workspace root teaches agents where every frontend and backend lives, how each service works today, which specs fell behind recent commits, and how to verify business logic against code without cutting corners.
+**Git-native documentation discipline for AI coding agents — without taking away file-system freedom.**
 
 [![CI](https://github.com/mdwitr0/kb/actions/workflows/ci.yml/badge.svg)](https://github.com/mdwitr0/kb/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/mdwitr0/kb.svg)](https://pkg.go.dev/github.com/mdwitr0/kb)
@@ -22,7 +20,21 @@ No MCP servers, vector RAG, or external wikis getting in your agent's way. One s
 
 ---
 
-## Install in 10 Seconds
+## The Problem
+
+Existing "agent memory" tools restrict how AI coding agents work. **MCP memory servers, vector RAG, graph databases, Notion, Confluence, and Obsidian** force an agent through narrow external search calls instead of letting it use its strongest capability: scanning plain files on disk in milliseconds. In day-to-day development, external memory layers get in the agent's way more than they help.
+
+Keeping all documentation as plain Markdown in Git solves the access problem — every spec sits right next to the code. On an active codebase, however, plain Markdown breaks down in four ways:
+- **Silent documentation drift:** Code changes in Git while Markdown specs keep describing last month's behavior, and agents forget to track or update them.
+- **Shallow verification:** Asking an agent to "check docs against code" produces superficial passes — or rubber-stamps accidental code bugs into specs as official business rules.
+- **Postmortem poisoning:** Agents grep `docs/`, land on old incident reports or migration plans, and mistake historical notes for active contracts.
+- **Multi-repo split-brain:** Across dozens of frontend and backend repositories, local `README.md` and `CLAUDE.md` files rot independently and contradict how the system works today.
+
+**`kb` solves this directly inside Git.** It is a single static Go binary (no databases, daemons, or API keys) that teaches coding agents how to navigate, verify, and maintain plain Markdown documentation inside your workspace. Initialized once at the root of a project or multi-repo checkout, `kb` gives every agent an up-to-date map of where each frontend and backend lives, how each service works right now, which specs fell behind recent commits, and where business logic needs reconciliation against code.
+
+---
+
+## Install
 
 ```bash
 # macOS & Linux — interactive TUI installer (downloads verified release binary)
@@ -38,7 +50,7 @@ go install github.com/mdwitr0/kb/cmd/kb@latest && kb setup
 npx skills add mdwitr0/kb
 ```
 
-Headless install for dotfiles, Dockerfiles, or CI:
+Headless setup for dotfiles, Dockerfiles, or CI:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/mdwitr0/kb/main/install.sh | bash -s -- --yes --lang en
@@ -46,61 +58,49 @@ curl -fsSL https://raw.githubusercontent.com/mdwitr0/kb/main/install.sh | bash -
 
 ---
 
-## Why I Built `kb`
+## How `kb` Works
 
-Most "agent memory" tools take freedom away from the agent. **MCP servers, vector RAG, graph DBs, Notion, Confluence, Obsidian** — all of them force a coding agent through narrow external search calls instead of letting it do what it's best at: scanning plain files on disk in milliseconds. After trying every one of them on production codebases, it became obvious they mostly get in the agent's way.
+All project knowledge stays in regular Git-tracked Markdown files, backed by fast deterministic CLI checks (`< 40 ms`):
 
-Moving all documentation into plain Markdown in Git fixed the speed problem — everything sat right next to the code. But it exposed a second wall:
-- **Docs went stale silently** as code evolved, and agents forgot to maintain or update them.
-- **Historical postmortems polluted active rules** whenever an agent ran `ripgrep` across `docs/`.
-- **Asking an agent to "cross-check docs against code" produced shallow, lazy passes** — or enshrined accidental code bugs as official specs.
-
-That's why `kb` exists. It keeps everything as regular Git-tracked Markdown files in your repository while teaching agents how to actually maintain, navigate, and verify documentation inside the product. Drop `kb` at the root of a single repo or a 40-service workspace, and every agent immediately knows where each frontend and backend lives, how every service works right now, which specs fell behind recent Git commits (`kb context` / `kb check`), and how to reconcile your business intent against real code (`kb grill`).
-
----
-
-## How `kb` Fixes It — With Plain Markdown & Git
-
-`kb` keeps every piece of project memory as regular Markdown files inside your repository and enforces structure with fast CLI gates (`< 40 ms`, zero daemons, zero external APIs):
-
-- **Git-anchored drift detection (`anchors` + `verified_at`):** Every domain spec points to real files or Go/TS/Python/Rust symbols (`services/billing/pay.go#VerifyHMACSignature`) and stamps `verified_at: YYYY-MM-DD`. `kb check` flags deleted symbols (`anchor-symbol-missing`) and commits touching anchored code after `verified_at` (`code-drift`).
-- **Hot canon vs. cold archive:** Active truth lives in `kb/specs/` and `kb/decisions/`. Historical postmortems and closed delta specs live in `archive/` (automatically added to `.rgignore`), invisible to `ripgrep` and `kb find` unless `--archive` is requested explicitly.
-- **Root aggregation across nested `.git` subrepos:** In umbrella workspaces with dozens of service repos, `kb find` walks upward across `.git` boundaries to the root `kb.yaml`. `kb subprojects` and `kb check` verify every subrepo is covered in root `kb/specs/` and install priority rules so agents trust root `kb/` over stale local subproject `README.md`s — without modifying files inside subproject git trees.
-- **Hard byte budgets & symlinked root mirrors:** `CLAUDE.md` stays short (`AGENTS.md` and `GEMINI.md` symlink to it), `kb/INDEX.md` is auto-generated from frontmatter, and `kb check` fails pre-commit if files exceed configured budgets.
+- **Root map across frontends & backends (`kb/INDEX.md` + `kb subprojects`):** In workspaces with dozens of nested `.git` repositories, all living specs live in one root `kb/` without modifying subproject git trees. Agents walking inside any nested service resolve the root `kb.yaml` automatically and prioritize root `kb/` over stale local `README.md`s.
+- **Exact per-service context & Git drift (`kb context <path>` + `kb check`):** Specs declare `anchors` (`services/billing/pay.go#VerifyHMACSignature`) and `verified_at: YYYY-MM-DD`. Before editing a service, the agent runs `kb context <service-path>` and immediately sees the governing spec, any deleted `#Symbol` anchors, and exact `git log` commits touching that service since `verified_at` (`code-drift`).
+- **Diff-driven spec & code reconciliation (`kb grill`):** Instead of blindly turning buggy code into specs, `kb grill` cross-checks docs against source code for a target service, asks one `path:line` question at a time on genuine contradictions and edge cases, and separates current code behavior (`kb/specs/`), architectural rationale (`kb/decisions/`), and code bugs (`changes/*/delta.md`).
+- **Active canon vs. cold archive (`kb find`):** Living specs live in `kb/specs/` and `kb/decisions/`. Dated postmortems and synced feature deltas live in `archive/` (added to `.rgignore`), hidden from `ripgrep` and `kb find` unless `--archive` is passed explicitly.
+- **Byte budgets & unified entrypoints:** `AGENTS.md` and `GEMINI.md` symlink to a concise `CLAUDE.md`, and `kb check` enforces size limits in `pre-commit`.
 
 ```mermaid
 flowchart LR
-  A["Agent starts in root or nested subrepo"] --> B["CLAUDE.md / AGENTS.md<br/>(short, symlinked, budgeted)"]
-  B --> C["kb find 'webhook retry'<br/>(&lt; 40 ms, EN/RU stems + synonyms)"]
-  C --> D["kb/specs/*.md + kb/decisions/*.md<br/>(active truth only)"]
-  D -- "anchors + verified_at" --> E["kb check --strict<br/>(git log & symbol verification)"]
-  F["archive/reports & archive/features<br/>(.rgignore — cold history)"] -. "only with --archive" .-> C
+  A["User task in natural language"] --> B["Agent reads root map<br/>(kb/INDEX.md + kb find)"]
+  B --> C["kb context &lt;service-path&gt;<br/>(governing specs + git drift commits)"]
+  C --> D["kb/specs/*.md + kb/decisions/*.md<br/>(active plain Markdown in Git)"]
+  D -- "anchors + verified_at" --> E["kb check --strict / kb grill<br/>(drift gate & 1-by-1 reconciliation)"]
+  F["archive/reports & archive/features<br/>(.rgignore — cold history)"] -. "only with --archive" .-> B
 ```
 
 ---
 
-## How `kb` Compares
+## Comparison
 
-| Capability | Raw `CLAUDE.md` / `AGENTS.md` | `Fission-AI/OpenSpec` | `steveyegge/beads` (`bd`) | Vector / Graph MCP Memory | **`kb`** |
+| Capability | Raw `CLAUDE.md` / `AGENTS.md` | `Fission-AI/OpenSpec` | `steveyegge/beads` (`bd`) | MCP / Vector / Wiki (`Notion`, `Confluence`) | **`kb`** |
 |---|---|---|---|---|---|
-| **Primary job** | Static bootstrap prompt | Change proposals & delta specs | Task graph & issue queue | Unstructured chat/doc recall | **Living domain specs & drift-checked project memory** |
-| **Storage** | Single Markdown file | Plain Markdown | Dolt SQL / JSONL | Vector / Graph DB + daemon | **Plain Markdown (`git diff`-able)** |
-| **Detects code-to-doc drift** | No | No | N/A (tracks tasks) | No | **Yes (`git log` vs `verified_at` + `#Symbol` check)** |
-| **Isolates old postmortems** | No | Archives change folders | Closes issues | Often retrieves stale chunks | **Yes (`.rgignore` + active-only `kb find`)** |
-| **Multi-repo root override** | Manual copy-paste | Per-repo | Per-repo / Dolt | External index | **Built-in (`kb subprojects` + upward root walk)** |
-| **Token-safe brownfield onboarding** | Manual | Manual / slash cmd | N/A | Full-repo embedding | **Built-in (`kb onboard` with token estimate)** |
-| **Diff-driven spec/code/intent grill** | Manual | Slash prompts | N/A | No | **Built-in (`kb grill` / `/kb-grill` + 3-bucket split)** |
-| **Runtime dependencies** | None | Node.js (`npm`) | Go / Dolt | Docker + DB + API keys | **Single static binary (`0` runtime deps)** |
+| **Primary role** | Static bootstrap prompt | Change proposals & delta specs | Task graph & issue queue | External search over docs/chats | **Living domain specs & Git-verified project memory** |
+| **Agent file freedom** | Full (single file) | Full (Markdown) | CLI / Dolt SQL | Restricted behind API calls | **Full (plain Markdown in Git)** |
+| **Detects code-to-doc drift** | No | No | N/A (tracks tasks) | No | **Yes (`git log` vs `verified_at` + `#Symbol`)** |
+| **Isolates old postmortems** | No | Archives change folders | Closes issues | Often retrieves stale pages | **Yes (`.rgignore` + active-only `kb find`)** |
+| **Multi-repo root map** | Manual copy-paste | Per-repo | Per-repo / Dolt | External workspace | **Built-in (`kb subprojects` + upward root walk)** |
+| **Token-safe onboarding** | Manual | Manual / slash cmd | N/A | Full indexing | **Built-in (`kb onboard` with token estimate)** |
+| **Code vs. intent reconciliation** | Manual | Slash prompts | N/A | No | **Built-in (`kb grill` / `/kb-grill`)** |
+| **Runtime dependencies** | None | Node.js (`npm`) | Go / Dolt | Cloud SaaS / Docker / DB | **Single static binary (`0` runtime deps)** |
 
-> **Using `kb` + `Beads` together:** They solve orthogonal halves of agent memory. Use **`Beads` (`bd`)** for *execution state* (what tasks exist, what blocks what) and **`kb`** for *system knowledge* (how billing, auth, and deployment work today, verified against Git).
+> **Using `kb` + `Beads` together:** Use **`Beads` (`bd`)** for *execution state* (task queue and dependencies) and **`kb`** for *system knowledge* (how each frontend, backend, and contract works today, verified against Git).
 
 ---
 
-## 60-Second Quickstart
+## Quickstart
 
-### 1. Configure your AI coding agents (`kb setup`)
+### 1. Connect your coding agents (`kb setup`)
 
-`kb setup` opens a keyboard-friendly TUI (supports both QWERTY and ЙЦУКЕН layouts out of the box) that detects installed harnesses and wires up the `kb` skill, `/kb-onboard` slash command, and root-precedence rules:
+`kb setup` opens a terminal TUI (supporting both QWERTY and ЙЦУКЕН keyboard layouts) that installs the `kb` skill, slash commands (`/kb-onboard`, `/kb-grill`), and root-precedence rules into your selected tools:
 
 - **Claude Code** (`~/.claude/skills/kb` + `~/.claude/rules/kb.md` + `/kb-onboard` + `/kb-grill`)
 - **OpenAI Codex** (`~/.codex/skills/kb` + `~/.codex/AGENTS.md`)
@@ -109,7 +109,7 @@ flowchart LR
 - **Antigravity (`agy`)** (`~/.agents/skills/kb` + `~/.gemini/config/rules/kb.md`)
 - **Cursor / Windsurf / Cline** (`~/.agents/skills/kb`)
 
-### 2. Initialize & onboard an existing codebase (`kb init` + `kb onboard`)
+### 2. Initialize & onboard an existing project (`kb init` + `kb onboard`)
 
 At your repository or multi-repo workspace root:
 
@@ -118,47 +118,47 @@ kb init --name my-platform --hook
 kb onboard
 ```
 
-`kb onboard` scans your workspace **before** invoking any LLM, prints the exact Markdown count and estimated input token cost, and lets you choose:
-- **Mode:** `Docs-first` (default — consolidates existing `.md` files and moves dated postmortems to `archive/reports/` without reading source code wholesale, saving tokens) or `Deep audit` (cross-checks undocumented code too).
-- **Model & effort:** Pick a fast, cheap model (e.g. Haiku / Flash / Mini) instead of burning flagship quota.
-- **Permissions:** `Scoped` (`kb/` + `kb.yaml` edits only, default), `Yolo` (`--yolo`), or `Interactive prompt`.
+Before launching an agent, `kb onboard` counts discovered Markdown files, prints the estimated input token footprint, and lets you choose:
+- **Analysis depth:** `docs` (default — consolidates existing `.md` files and moves dated reports to `archive/reports/` without reading all source code) or `deep` (cross-checks undocumented code too).
+- **Model & effort:** Choose a fast, low-cost model instead of spending flagship quota.
+- **Permissions:** `scoped` (`kb/` + `kb.yaml` edits auto-approved, default), `yolo` (`--yolo`), or `prompt`.
 
-Already inside an agent chat? Just tell your agent:
+Inside an already open agent session:
 
 ```text
 Run kb onboard --prompt and populate kb
 ```
 
-### 3. Reconcile business rules vs. actual code (`kb grill`)
+### 3. Reconcile business logic against code (`kb grill`)
 
-When your mental model, old docs, and real service code (e.g., billing or auth) may have drifted apart, auto-documenting from code blindly risks enshrining accidental bugs as "official rules". Run a focused grill on one domain or folder:
+To verify a specific service or domain where documentation, code, and business expectations may disagree:
 
 ```bash
 kb grill "billing and payouts"
 # or inside an open agent chat:  /kb-grill billing and payouts
 ```
 
-Instead of guessing folders by regex or dumping unrelated files into context, `kb grill` gives the agent a compact project map: the agent maps your words to the exact service folder, runs **`kb context <service-path>`** to pull governing `kb/` specs and exact `code-drift` git commits for *only* that service, cross-checks the code silently, and asks **one evidence-backed `path:line` question at a time** — then splits outcomes cleanly into `kb/specs/` (current code reality), `kb/decisions/` (rationale), and `changes/<slug>/delta.md` (bugs/gaps where code violates your business rule).
+The agent maps your request to the target service via the project map, runs `kb context <service-path>` to pull its governing spec and `code-drift` commits, inspects the service code silently, and interviews you **one `path:line` question at a time**. Confirmed answers are split into three places: verified current code behavior (`kb/specs/`), architectural rationale and bans (`kb/decisions/`), and implementation gaps or bugs (`changes/<slug>/delta.md`).
 
 ---
 
-## Workspace Layout & Spec Format
+## Workspace Layout & Spec Frontmatter
 
 ```text
 my-platform/
-├── CLAUDE.md                  # Short bootstrap (< 20 KB); AGENTS.md & GEMINI.md symlink here
+├── CLAUDE.md                  # Concise entrypoint (< 20 KB); AGENTS.md & GEMINI.md symlink here
 ├── kb.yaml                    # Domains, byte budgets, EN/RU synonyms, mirror config
 ├── kb/
 │   ├── INDEX.md               # Auto-generated map of active specs & decisions (kb index)
-│   ├── inbox.md               # Fast flock-safe scratchpad for facts discovered mid-task (kb note)
-│   ├── specs/                 # Living domain truth ONLY (overwritten in place, never dated logs)
+│   ├── inbox.md               # Lock-safe scratchpad for facts captured mid-task (kb note)
+│   ├── specs/                 # Current domain behavior ONLY (overwritten in place)
 │   │   └── billing.md
-│   └── decisions/             # Architectural "why" & bans (status: active | superseded)
+│   └── decisions/             # Architectural rationale & bans (status: active | superseded)
 ├── changes/                   # Active feature deltas (ADDED / MODIFIED / REMOVED)
 └── archive/                   # Cold postmortems & synced deltas (hidden via .rgignore)
 ```
 
-Each file in `kb/specs/` carries lightweight YAML frontmatter:
+Frontmatter on `kb/specs/*.md`:
 
 ```yaml
 ---
@@ -174,7 +174,7 @@ verified_at: 2026-12-04
 ---
 ```
 
-For every path in `anchors`, `kb check` locates the nearest `.git` repository (supporting both monorepos and nested multi-repo checkouts), verifies `#Symbol` still exists in source files, and compares the latest Git commit touching that path against `verified_at`.
+For each entry in `anchors`, `kb check` resolves the nearest `.git` root (both root monorepos and nested service repos), checks `#Symbol` existence, and compares the latest commit date on that path against `verified_at`.
 
 ---
 
@@ -184,9 +184,9 @@ For every path in `anchors`, `kb check` locates the nearest `.git` repository (s
 |---|---|
 | `kb setup [--yes] [--lang en\|ru] [--agents list]` | Interactive TUI installer (or headless setup with `--yes`) |
 | `kb init [--lang en\|ru] [--name <proj>] [--hook]` | Initialize `kb` skeleton, symlinks, `.rgignore`, and optional pre-commit hook |
-| `kb onboard [--mode docs\|deep] [--yolo] [--model <id>] [--prompt]` | Estimate token cost, pick model & permission tier, and migrate docs into `kb/` |
+| `kb onboard [--mode docs\|deep] [--yolo] [--model <id>] [--prompt]` | Estimate token cost, pick model & permissions, and migrate docs into `kb/` |
 | `kb grill [--domain <id>] [--path <dir>] [--prompt] [request]` | Diff-driven 1-by-1 interview to reconcile business intent, docs, and code |
-| `kb context <path...>` | Deterministic slice for exact path(s): governing `kb/` specs, `code-drift` commits, inbox notes, and open deltas |
+| `kb context <path...>` | Exact slice for path(s): governing `kb/` specs, `code-drift` commits, inbox notes, and open deltas |
 | `kb find [--domain <id>] [--archive] <query>` | Search active canon sections (`< 40 ms`, EN/RU stemming + project synonyms) |
 | `kb note [--domain <id>] <fact>` | Concurrency-safe (`flock`) one-line append to `kb/inbox.md` |
 | `kb index` | Rebuild `kb/INDEX.md` from canon frontmatter and `extra_canon` globs |
@@ -199,16 +199,11 @@ For every path in `anchors`, `kb check` locates the nearest `.git` repository (s
 
 ---
 
-## Tested on Small, Cheap Models (Not Just Frontier Opus)
+## End-to-End Verification on Small Models
 
-Many agent conventions work only when an expensive frontier model follows 40 paragraphs of prose. `kb` includes a live end-to-end suite (`make test-e2e`) that spawns **low-cost models (`Claude Haiku`, `Gemini Flash-Lite`)** inside synthetic multi-repo sandboxes containing:
-- stale local `CLAUDE.md` files inside nested microservice repos that contradict root `kb/specs/`;
-- archived incident postmortems with decoy port numbers and deprecated retry limits;
-- concurrent `kb note` writes and `code-drift` commits.
+`make test-e2e` runs live low-cost models (`Claude Haiku`, `Gemini Flash-Lite`) inside temporary multi-repo sandboxes containing conflicting local subproject `CLAUDE.md` files, archived incident decoys, concurrent `kb note` writes, and `code-drift` commits — verifying that even small models resolve active rules via `kb` in a single lookup without reading archived postmortems.
 
-Small models consistently resolve the active truth via `kb find` in a single tool call without reading archived decoys or trusting outdated local READMEs.
-
-*(And yes — `kb` dogfoods itself: browse [`kb.yaml`](./kb.yaml), [`kb/INDEX.md`](./kb/INDEX.md), and [`kb/specs/`](./kb/specs) right in this repo.)*
+This repository also manages its own documentation with `kb`: see [`kb.yaml`](./kb.yaml), [`kb/INDEX.md`](./kb/INDEX.md), and [`kb/specs/`](./kb/specs).
 
 ---
 
