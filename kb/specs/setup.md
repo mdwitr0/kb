@@ -24,7 +24,7 @@ verified_at: 2026-12-04
 
 ## Installation Flow (`install.sh` & `kb setup`)
 
-- `install.sh` builds `./cmd/kb` into `bin/kb` and execs `bin/kb setup "$@"`.
+- `install.sh` builds `./cmd/kb` from source when executed inside a local checkout with Go installed; otherwise (e.g. `curl ... | bash`) it resolves the latest GitHub Release tag via HTTP redirect, downloads and verifies the SHA-256 archive (`linux`/`darwin`/`windows`), falls back to `go install` on unsupported platforms, and runs `kb setup "$@"` (reconnecting `/dev/tty` when interactive).
 - `kb setup` (`cmd/kb/setup.go`) supports interactive TUI or headless mode (`--yes`/`-y`, or automatically when stdin/stdout is not a TTY).
 - Binary destination defaults to `$KB_BIN_DIR` or `~/.local/bin/kb` (override via `--bin-dir`, skip via `--no-bin`). Copies atomically (`copyBinaryAtomic`: temp file + `0o755` + `os.Rename`), skipping if source and destination resolve to the same file.
 - `RunWizard` offers optional `kb init` in `--dir` when inside a git repo that does not yet have `kb.yaml` and is not the `kb` tool's own source repo (`isKBToolSourceRepo`).

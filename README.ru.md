@@ -37,24 +37,29 @@
 ## Установка
 
 ```bash
-# macOS и Linux — интерактивный TUI-мастер (скачивает релиз и сверяет SHA-256)
 curl -fsSL https://raw.githubusercontent.com/mdwitr0/kb/main/install.sh | bash
+```
 
+Скрипт скачивает готовый бинарник под твою ОС и архитектуру, сверяет SHA-256 и сразу открывает TUI-мастер `kb setup` для подключения выбранных агентов.
+
+<details>
+<summary>Другие способы установки (Homebrew, Go, CI, skills.sh)</summary>
+
+```bash
 # Homebrew (macOS и Linux)
 brew install mdwitr0/tap/kb && kb setup
 
 # Через Go
 go install github.com/mdwitr0/kb/cmd/kb@latest && kb setup
 
-# Навык через реестр skills.sh
+# Неинтерактивный режим для CI, докерфайлов и скриптов
+curl -fsSL https://raw.githubusercontent.com/mdwitr0/kb/main/install.sh | bash -s -- --yes --lang ru
+
+# Только навык через реестр skills.sh
 npx skills add mdwitr0/kb
 ```
 
-Неинтерактивная установка для скриптов, докерфайлов и CI:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/mdwitr0/kb/main/install.sh | bash -s -- --yes --lang ru
-```
+</details>
 
 ---
 

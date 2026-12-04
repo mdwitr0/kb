@@ -37,24 +37,29 @@ Keeping all documentation as plain Markdown in Git solves the access problem —
 ## Install
 
 ```bash
-# macOS & Linux — interactive TUI installer (downloads verified release binary)
 curl -fsSL https://raw.githubusercontent.com/mdwitr0/kb/main/install.sh | bash
+```
 
+Downloads the SHA-256 verified binary for your OS/arch and opens the interactive `kb setup` TUI to wire up your coding agents.
+
+<details>
+<summary>Alternative install methods (Homebrew, Go, CI / dotfiles, skills.sh)</summary>
+
+```bash
 # Homebrew (macOS & Linux)
 brew install mdwitr0/tap/kb && kb setup
 
 # Go toolchain
 go install github.com/mdwitr0/kb/cmd/kb@latest && kb setup
 
-# Agent Skills registry (skills.sh)
+# Non-interactive setup (CI, Dockerfiles, dotfiles)
+curl -fsSL https://raw.githubusercontent.com/mdwitr0/kb/main/install.sh | bash -s -- --yes --lang en
+
+# Agent skill only (skills.sh)
 npx skills add mdwitr0/kb
 ```
 
-Headless setup for dotfiles, Dockerfiles, or CI:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/mdwitr0/kb/main/install.sh | bash -s -- --yes --lang en
-```
+</details>
 
 ---
 
