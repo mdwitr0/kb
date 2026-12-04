@@ -1,0 +1,81 @@
+project: kb
+language: en
+kb_dir: kb
+archive_dir: archive
+changes_dir: changes
+glossary_file: glossary.md
+root_instruction:
+    master: CLAUDE.md
+    mirrors:
+        - AGENTS.md
+        - GEMINI.md
+    max_bytes: 20480
+budgets:
+    index_max_bytes: 12288
+    doc_max_bytes: 24576
+    inbox_max_lines: 50
+report_scan_dirs:
+    - .
+    - docs
+synonyms:
+    - [kb, memory, knowledge, canon, канон, память]
+    - [anchor, anchors, symbol, drift, code-drift, якорь, дрейф]
+    - [subproject, subprojects, subrepo, multi-repo, monorepo, подпроект]
+    - [onboard, onboarding, migrate, migration, онбординг]
+    - [setup, install, installer, wizard, tui, установка]
+    - [find, search, lookup, query, поиск]
+    - [note, inbox, observation, факт, инбокс]
+    - [change, delta, spec, sync, дельта]
+    - [check, lint, audit, gate, validate, проверка]
+    - [agy, antigravity, gemini]
+    - [claude, claude-code]
+    - [codex, openai-codex]
+    - [opencode, open-code]
+    - [pi, pi-coding-agent]
+domains:
+    - id: cli
+      title: CLI Commands & Configuration
+      triggers:
+        - cli
+        - command
+        - flags
+        - config
+        - kb.yaml
+        - exit-code
+        - root
+    - id: workspace
+      title: Canon, Search, Drift & Subprojects
+      triggers:
+        - canon
+        - search
+        - index
+        - check
+        - anchors
+        - drift
+        - subprojects
+        - inbox
+        - delta
+        - frontmatter
+    - id: setup
+      title: Installer, Agent Targets & TUI
+      triggers:
+        - setup
+        - install
+        - wizard
+        - tui
+        - keys
+        - i18n
+        - skill
+        - rule
+        - agents
+    - id: onboarding
+      title: Onboarding & E2E Verification
+      triggers:
+        - onboard
+        - prompt
+        - tokens
+        - permissions
+        - yolo
+        - scoped
+        - e2e
+        - testing

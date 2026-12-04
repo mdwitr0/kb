@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 430" width="940" height="430" role="img" aria-label="kb terminal overview: git-anchored drift detection and active canon search">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0f17"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="2" y="2" width="936" height="426" rx="14" fill="url(#bgGrad)" stroke="#263042" stroke-width="1.5"/>
+
+  <!-- Top Title Bar -->
+  <rect x="2" y="2" width="936" height="44" rx="14" fill="#131b29"/>
+  <rect x="2" y="32" width="936" height="14" fill="#131b29"/>
+  <line x1="2" y1="46" x2="938" y2="46" stroke="#263042" stroke-width="1"/>
+
+  <!-- Window Dots -->
+  <circle cx="24" cy="24" r="6" fill="#ff5f56"/>
+  <circle cx="44" cy="24" r="6" fill="#ffbd2e"/>
+  <circle cx="64" cy="24" r="6" fill="#27c93f"/>
+
+  <!-- Header Title -->
+  <text x="470" y="29" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">kb — git-anchored project memory · zero DB · &lt; 40 ms lookup</text>
+
+  <!-- Vertical Divider -->
+  <line x1="470" y1="46" x2="470" y2="428" stroke="#263042" stroke-width="1"/>
+
+  <!-- LEFT PANE: Drift & Hygiene Gate -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5">
+    <text x="24" y="76" fill="#94a3b8" font-size="11.5" font-weight="600">1. CATCH SPEC-TO-CODE DRIFT IN GIT</text>
+
+    <text x="24" y="106" fill="#38bdf8" font-weight="700">$</text>
+    <text x="38" y="106" fill="#f8fafc" font-weight="600">kb check --strict</text>
+
+    <rect x="24" y="120" width="422" height="72" rx="6" fill="#1e1b18" stroke="#78350f" stroke-width="1"/>
+    <text x="34" y="140" fill="#fbbf24" font-weight="700">[suspect] code-drift</text>
+    <text x="192" y="140" fill="#e2e8f0">kb/specs/billing.md</text>
+    <text x="34" y="160" fill="#94a3b8">anchor: services/billing/pay.go#VerifyHMAC</text>
+    <text x="34" y="178" fill="#cbd5e1">git commit 2026-12-03 &gt; verified_at 2026-11-18</text>
+
+    <rect x="24" y="202" width="422" height="54" rx="6" fill="#22161b" stroke="#7f1d1d" stroke-width="1"/>
+    <text x="34" y="222" fill="#f87171" font-weight="700">[error] stray-report</text>
+    <text x="192" y="222" fill="#e2e8f0">docs/outage-2026-10-15.md</text>
+    <text x="34" y="242" fill="#94a3b8">move dated postmortem to archive/reports/</text>
+
+    <text x="24" y="286" fill="#64748b"># Re-verify spec against pay.go &amp; archive report:</text>
+    <text x="24" y="310" fill="#38bdf8" font-weight="700">$</text>
+    <text x="38" y="310" fill="#f8fafc" font-weight="600">kb index &amp;&amp; kb check --strict</text>
+
+    <rect x="24" y="326" width="422" height="76" rx="6" fill="#0f241d" stroke="#065f46" stroke-width="1"/>
+    <text x="34" y="348" fill="#34d399" font-weight="700">✓ OK kb check (platform)</text>
+    <text x="34" y="369" fill="#cbd5e1">42 active specs · 36/36 subrepos covered</text>
+    <text x="34" y="388" fill="#94a3b8">0 errors · 0 suspect drift · 0 stray reports</text>
+  </g>
+
+  <!-- RIGHT PANE: Instant Active Lookup -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5">
+    <text x="494" y="76" fill="#94a3b8" font-size="11.5" font-weight="600">2. INSTANT LOOKUP ACROSS SUBREPOS</text>
+
+    <text x="494" y="106" fill="#64748b">~/workspace/services/billing</text>
+    <text x="494" y="128" fill="#38bdf8" font-weight="700">$</text>
+    <text x="508" y="128" fill="#f8fafc" font-weight="600">kb find "webhook retry"</text>
+
+    <rect x="494" y="144" width="422" height="106" rx="6" fill="#131d2e" stroke="#1e3a5f" stroke-width="1"/>
+    <text x="504" y="166" fill="#38bdf8" font-weight="700">[9.40]</text>
+    <text x="556" y="166" fill="#f8fafc" font-weight="600">kb/specs/billing.md:34-61</text>
+    <text x="504" y="186" fill="#a7f3d0">Billing &amp; Webhooks &gt; Retry Schedule</text>
+    <text x="504" y="208" fill="#cbd5e1">5 attempts (1s, 5s, 30s, 5m, 1h); HMAC-SHA256</text>
+    <text x="504" y="226" fill="#cbd5e1">header X-Signature; 4xx stops retry immediately.</text>
+
+    <!-- Isolation proof -->
+    <text x="494" y="280" fill="#94a3b8" font-size="11.5" font-weight="600">WHAT THE AGENT DID NOT READ:</text>
+    <text x="494" y="304" fill="#34d399">✓</text>
+    <text x="512" y="304" fill="#cbd5e1">Resolved root ../../kb.yaml across nested .git</text>
+    <text x="494" y="326" fill="#34d399">✓</text>
+    <text x="512" y="326" fill="#cbd5e1">Skipped archive/reports/outage-2026-10-15.md</text>
+    <text x="494" y="348" fill="#34d399">✓</text>
+    <text x="512" y="348" fill="#cbd5e1">Overrode stale services/billing/README.md</text>
+
+    <rect x="494" y="368" width="422" height="34" rx="6" fill="#161f30" stroke="#263042" stroke-width="1"/>
+    <text x="506" y="390" fill="url(#accentGrad)" font-weight="700">14 ms · plain Markdown · git diff-able · 0 daemons</text>
+  </g>
+</svg>

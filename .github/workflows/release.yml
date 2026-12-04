@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build release archives
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          VER="${TAG#v}"
+          mkdir -p dist
+          for target in linux:amd64 linux:arm64 darwin:amd64 darwin:arm64 windows:amd64; do
+            GOOS="${target%%:*}"
+            GOARCH="${target##*:}"
+            STAGE="$(mktemp -d)"
+            EXT=""
+            [ "$GOOS" = "windows" ] && EXT=".exe"
+            CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" \
+              go build -trimpath -ldflags "-s -w -X main.version=${VER}" \
+              -o "${STAGE}/kb${EXT}" ./cmd/kb
+            cp LICENSE README.md "${STAGE}/"
+            if [ "$GOOS" = "windows" ]; then
+              (cd "$STAGE" && zip -q "${GITHUB_WORKSPACE}/dist/kb_${VER}_${GOOS}_${GOARCH}.zip" "kb.exe" LICENSE README.md)
+            else
+              tar -C "$STAGE" -czf "dist/kb_${VER}_${GOOS}_${GOARCH}.tar.gz" kb LICENSE README.md
+            fi
+            rm -rf "$STAGE"
+          done
+          (cd dist && sha256sum kb_* > checksums.txt)
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/kb_*
+            dist/checksums.txt
