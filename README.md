@@ -2,9 +2,9 @@
 
 # kb
 
-**Zero-DB, git-anchored project memory for AI coding agents.**
+**Full file-system freedom for AI coding agents — with Git-enforced documentation discipline.**
 
-Stop `CLAUDE.md` and `AGENTS.md` from rotting. Keep living domain specs in plain Git-tracked Markdown, catch spec-to-code drift via Git, isolate old postmortems, and aggregate multi-repo workspaces — in a single static Go binary.
+No MCP servers, vector RAG, or external wikis getting in your agent's way. One static Go binary at your workspace root teaches agents where every frontend and backend lives, how each service works today, which specs fell behind recent commits, and how to verify business logic against code without cutting corners.
 
 [![CI](https://github.com/mdwitr0/kb/actions/workflows/ci.yml/badge.svg)](https://github.com/mdwitr0/kb/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/mdwitr0/kb.svg)](https://pkg.go.dev/github.com/mdwitr0/kb)
@@ -46,16 +46,16 @@ curl -fsSL https://raw.githubusercontent.com/mdwitr0/kb/main/install.sh | bash -
 
 ---
 
-## Sound Familiar?
+## Why I Built `kb`
 
-Every team using **Claude Code, Codex, Cursor, OpenCode, Windsurf, or Pi** hits the same four walls after a few weeks:
+Most "agent memory" tools take freedom away from the agent. **MCP servers, vector RAG, graph DBs, Notion, Confluence, Obsidian** — all of them force a coding agent through narrow external search calls instead of letting it do what it's best at: scanning plain files on disk in milliseconds. After trying every one of them on production codebases, it became obvious they mostly get in the agent's way.
 
-1. **The 2,000-line `CLAUDE.md` / `AGENTS.md` graveyard.** Every bug adds another warning. Nobody deletes obsolete rules. Half your context budget disappears before the agent reads a single source file — and `CLAUDE.md`, `AGENTS.md`, and `GEMINI.md` drift apart.
-2. **Postmortem poisoning.** An agent runs `rg "timeout"` across `docs/`, lands on `outage-2026-10.md`, and treats last autumn's broken config as today's production contract.
-3. **Silent spec-to-code drift.** Someone refactors `VerifyHMACSignature` in `pay.go` and merges the PR. The Markdown spec still describes last month's signature format, so the next agent writes broken webhook code.
-4. **Multi-repo / microservice split-brain.** Your workspace has 35 service repos, each with a dusty `README.md` from 2024 that contradicts how the platform works today.
+Moving all documentation into plain Markdown in Git fixed the speed problem — everything sat right next to the code. But it exposed a second wall:
+- **Docs went stale silently** as code evolved, and agents forgot to maintain or update them.
+- **Historical postmortems polluted active rules** whenever an agent ran `ripgrep` across `docs/`.
+- **Asking an agent to "cross-check docs against code" produced shallow, lazy passes** — or enshrined accidental code bugs as official specs.
 
-Vector RAG and MCP memory servers try to solve this by adding Docker containers, SQL/graph databases, background daemons, and embedding API keys — turning plain documentation into opaque state you cannot `git diff` in a pull request.
+That's why `kb` exists. It keeps everything as regular Git-tracked Markdown files in your repository while teaching agents how to actually maintain, navigate, and verify documentation inside the product. Drop `kb` at the root of a single repo or a 40-service workspace, and every agent immediately knows where each frontend and backend lives, how every service works right now, which specs fell behind recent Git commits (`kb context` / `kb check`), and how to reconcile your business intent against real code (`kb grill`).
 
 ---
 
