@@ -133,7 +133,7 @@
       <text x="510" y="352" fill="#34d399">✓</text>
       <text x="528" y="352" fill="#cbd5e1">Declaration-level #Symbol check (ignores comments)</text>
       <text x="510" y="374" fill="#34d399">✓</text>
-      <text x="528" y="374" fill="#cbd5e1">Batched git log per repo · Works on Go 1.22+</text>
+      <text x="528" y="374" fill="#cbd5e1">Batched git log per repo · Works on Go 1.23+</text>
 
       <rect x="510" y="394" width="426" height="34" rx="6" fill="#161f30" stroke="#263042" stroke-width="1"/>
       <text x="522" y="416" fill="url(#accentGrad)" font-weight="700">&lt; 40 ms search · plain Markdown · git diff-able · 0 daemons</text>

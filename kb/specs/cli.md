@@ -16,7 +16,7 @@ anchors:
   - "internal/config/config.go#Load"
   - "internal/errors/errors.go"
 verified_at: 2026-12-04
-verified_commit: "6698ea96591b"
+verified_commit: "288b19c884e8"
 ---
 
 # CLI Commands & Configuration
@@ -26,7 +26,7 @@ verified_commit: "6698ea96591b"
 - Binary entrypoint `cmd/kb/main.go` delegates to `RunWithStdin(ctx, os.Args[1:], os.Stdin, os.Stdout, os.Stderr)` and exits with its return code.
 - Supported subcommands and aliases:
   - `help`, `-h`, `--help` (also empty args) — prints usage and returns `0`.
-  - `version`, `-v`, `--version` — prints `kb <version>` (default `"0.4.0"`, overridable via `-ldflags "-X main.version=..."`) and returns `0`.
+  - `version`, `-v`, `--version` — prints `kb <version>` (default `"0.4.1"`, overridable via `-ldflags "-X main.version=..."`) and returns `0`.
   - `setup`, `install` — interactive TUI or headless installer (`--yes`/`-y`, `--lang`, `--agents`, `--home`, `--bin-dir`, `--no-bin`, `--init-project`, `--dir`).
   - `onboard` — project inventory, token estimate, and agent launcher or prompt generator (`--dir`, `--prompt`, `--mode`, `--permissions`, `--yolo`, `--agent`, `--model`, `--effort`, `--non-interactive`).
   - `grill`, `clarify`, `interview` — diff-driven interactive domain/service reconciliation (`--dir`, `--domain`, `--path`, `--prompt`, `--permissions`, `--yolo`, `--agent`, `--model`, `--effort`, `[request]`).

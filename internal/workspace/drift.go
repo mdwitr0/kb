@@ -220,7 +220,7 @@ func (e *driftEngine) inspectAnchorDrift(ctx context.Context, doc domain.Documen
 
 	if baseSHA != "" {
 		if !e.commitObjectExists(ctx, gitRoot, baseSHA) {
-			if explicitSHA {
+			if explicitSHA && !state.shallow {
 				return &domain.Finding{
 					Severity: enum.SeveritySuspect,
 					Code:     "code-drift",
@@ -242,6 +242,9 @@ func (e *driftEngine) inspectAnchorDrift(ctx context.Context, doc domain.Documen
 			}
 			var drifted []gitCommitTouch
 			for _, c := range commits {
+				if state.shallowCommits[c.sha] {
+					continue
+				}
 				if !c.touchesPath(relAnchorSlash) {
 					continue
 				}
@@ -280,6 +283,9 @@ func (e *driftEngine) inspectAnchorDrift(ctx context.Context, doc domain.Documen
 	}
 	var afterDate []gitCommitTouch
 	for _, c := range recent {
+		if state.shallowCommits[c.sha] {
+			continue
+		}
 		if c.date > doc.VerifiedAt {
 			afterDate = append(afterDate, c)
 		}

@@ -14,7 +14,7 @@ import (
 	"github.com/mdwitr0/kb/internal/workspace"
 )
 
-var version = "0.4.0"
+var version = "0.4.1"
 
 func Run(ctx context.Context, args []string, stdout io.Writer, stderr io.Writer) int {
 	return RunWithStdin(ctx, args, strings.NewReader(""), stdout, stderr)

@@ -30,7 +30,7 @@ curl -fsSL https://raw.githubusercontent.com/mdwitr0/kb/main/install.sh | bash -
 # Homebrew (macOS & Linux)
 brew install mdwitr0/tap/kb
 
-# Go toolchain (Go 1.22+)
+# Go toolchain (Go 1.23+)
 go install github.com/mdwitr0/kb/cmd/kb@latest
 
 # Agent Skills registry (skills.sh)

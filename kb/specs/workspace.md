@@ -22,7 +22,7 @@ anchors:
   - "internal/workspace/change.go#ArchiveChange"
   - "internal/workspace/init.go#Init"
 verified_at: 2026-12-04
-verified_commit: "6698ea96591b"
+verified_commit: "288b19c884e8"
 ---
 
 # Canon, Search, Drift & Subprojects

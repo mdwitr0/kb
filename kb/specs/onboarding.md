@@ -20,7 +20,7 @@ anchors:
   - "test/e2e_test.go"
   - "Makefile"
 verified_at: 2026-12-04
-verified_commit: "6698ea96591b"
+verified_commit: "288b19c884e8"
 ---
 
 # Onboarding & E2E Verification

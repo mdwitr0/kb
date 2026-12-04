@@ -442,6 +442,21 @@ verified_commit: "deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"
 	commitAt(t, root, "2026-12-04T12:20:00Z", "feat: update cyrillic file")
 	repCyr := workspace.Check(ctx, root, cfg)
 	assert.Greater(t, repCyr.CountBySeverity(enum.SeveritySuspect), 0, "drift on non-ASCII file path must be detected")
+
+	// Shallow CI clone (--depth=1) where older verified_commit is pruned must NOT emit false missing-SHA drift
+	_, err = workspace.StampSpecs(ctx, root, cfg, []string{"billing"}, false, time.Date(2026, 12, 4, 13, 0, 0, 0, time.UTC))
+	require.NoError(t, err)
+	docs, _ = workspace.ScanCanon(root, cfg)
+	_, err = workspace.WriteIndex(root, cfg, docs)
+	require.NoError(t, err)
+	commitAt(t, root, "2026-12-04T13:01:00Z", "docs(kb): stamp billing before shallow clone")
+
+	shallowDir := filepath.Join(t.TempDir(), "shallow")
+	runGit(t, root, "clone", "--depth=1", "file://"+root, shallowDir)
+	shallowCfg, err := config.Load(shallowDir)
+	require.NoError(t, err)
+	repShallow := workspace.Check(ctx, shallowDir, shallowCfg)
+	assert.Equal(t, 0, repShallow.CountBySeverity(enum.SeveritySuspect), "shallow --depth=1 CI clone must not fail on pruned parent verified_commit: %+v", repShallow.Findings)
 }
 
 func commitAt(t *testing.T, dir string, iso string, msg string) {

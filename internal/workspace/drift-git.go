@@ -33,9 +33,11 @@ func (c gitCommitTouch) touchesPath(relSlash string) bool {
 }
 
 type repoGitState struct {
-	gitRoot    string
-	unborn     bool
-	dirtyFiles map[string]bool
+	gitRoot        string
+	unborn         bool
+	shallow        bool
+	shallowCommits map[string]bool
+	dirtyFiles     map[string]bool
 }
 
 func (e *driftEngine) getRepoState(ctx context.Context, gitRoot string) (*repoGitState, error) {
@@ -46,8 +48,9 @@ func (e *driftEngine) getRepoState(ctx context.Context, gitRoot string) (*repoGi
 		return nil, ctx.Err()
 	}
 	st := &repoGitState{
-		gitRoot:    gitRoot,
-		dirtyFiles: make(map[string]bool),
+		gitRoot:        gitRoot,
+		shallowCommits: make(map[string]bool),
+		dirtyFiles:     make(map[string]bool),
 	}
 	statusOut, err := runGitCmd(ctx, gitRoot, "status", "--porcelain=v1", "-b", "-uall")
 	if err != nil {
@@ -70,6 +73,25 @@ func (e *driftEngine) getRepoState(ctx context.Context, gitRoot string) (*repoGi
 		}
 		p = strings.Trim(p, "\"")
 		st.dirtyFiles[filepath.ToSlash(p)] = true
+	}
+	if !st.unborn {
+		if shallowPathOut, serr := runGitCmd(ctx, gitRoot, "rev-parse", "--git-path", "shallow"); serr == nil {
+			sp := strings.TrimSpace(shallowPathOut)
+			if sp != "" {
+				if !filepath.IsAbs(sp) {
+					sp = filepath.Join(gitRoot, sp)
+				}
+				if rawShallow, rerr := os.ReadFile(sp); rerr == nil {
+					for _, ln := range strings.Split(string(rawShallow), "\n") {
+						sha := strings.TrimSpace(ln)
+						if sha != "" {
+							st.shallow = true
+							st.shallowCommits[sha] = true
+						}
+					}
+				}
+			}
+		}
 	}
 	e.repos[gitRoot] = st
 	return st, nil
