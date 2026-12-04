@@ -33,6 +33,6 @@ Once the interview concludes, record every confirmed answer strictly in the righ
    - **NEVER write unimplemented/wishful rules into `kb/specs/` as if the code already does them!** Keep `kb/specs/` truthful to current code.
    - For each gap ("code currently does X, business requires Y"), run `kb change new <slug> --domain {{DOMAIN}} --title "..."` and populate `changes/<slug>/delta.md` (`MODIFIED` / `ADDED` / `REMOVED` with exact `file:line` citations).
 4. **Final Verification:**
-   - Run `kb index && kb check --strict && kb status` (resolve any errors until `0 errors`) and print a concise summary of updated `kb/specs/`, new `kb/decisions/`, and uncovered code gaps in `changes/*/delta.md`.
+   - Run `kb stamp {{DOMAIN}} && kb check --strict && kb status` (resolve any errors until `0 errors`) and print a concise summary of updated `kb/specs/`, new `kb/decisions/`, and uncovered code gaps in `changes/*/delta.md`.
 
 Start Phase 1 right now.

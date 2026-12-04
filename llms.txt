@@ -30,7 +30,7 @@ curl -fsSL https://raw.githubusercontent.com/mdwitr0/kb/main/install.sh | bash -
 # Homebrew (macOS & Linux)
 brew install mdwitr0/tap/kb
 
-# Go toolchain
+# Go toolchain (Go 1.22+)
 go install github.com/mdwitr0/kb/cmd/kb@latest
 
 # Agent Skills registry (skills.sh)
@@ -41,10 +41,10 @@ npx skills add mdwitr0/kb
 
 1. `kb init --name my-project --hook` — creates `kb.yaml`, `kb/{specs,decisions,runbooks,inbox.md}`, `changes/`, `archive/` (added to `.rgignore`), symlinks `AGENTS.md` and `GEMINI.md` to `CLAUDE.md`, and installs a fast pre-commit check.
 2. `kb onboard` — estimates Markdown token footprint, lets the user pick a cheap/fast model and `docs`-first vs `deep` code-audit mode, and migrates scattered docs into `kb/specs/` while moving dated reports to `archive/reports/`.
-3. `kb context <path...>` — deterministic path-scoped lookup: returns governing `kb/specs/`, exact `code-drift` git commits touching `<path>` since `verified_at`, unmerged `kb/inbox.md` notes, and open `changes/` deltas for `<path>` only.
+3. `kb context <path...>` — deterministic path-scoped lookup: returns governing `kb/specs/`, exact SHA-anchored `code-drift` git commits (`<verified_commit>..HEAD`), unmerged `kb/inbox.md` notes, and open `changes/` deltas for `<path>` only.
 4. `kb grill "<request>"` (or `/kb-grill <request>`) — two-step diff-driven 1-by-1 interview: agent maps natural-language intent to the exact service path via compact project map, runs `kb context <path>`, cross-checks code vs. docs silently, asks questions with `path:line` evidence only on genuine contradictions/edge cases, and splits answers into `kb/specs/` (current code truth), `kb/decisions/` (rationale), and `changes/<slug>/delta.md` (bugs/gaps where code violates business intent).
 5. `kb find "<query>"` — searches active canon sections in `< 40 ms` with EN/RU stemming and project synonym expansion (walks upward across nested `.git` boundaries; ignores `archive/` and `superseded` decisions unless `--archive` is passed).
-6. `kb check --strict` — enforces byte budgets, root symlink mirrors, symbol-level code `anchors` (`path/to/file.go#Symbol`), `git log` drift against `verified_at`, nested subproject coverage, and stray report hygiene.
+6. `kb check --strict` & `kb stamp [--all] [domain...]` — enforces byte budgets, root symlink mirrors, declaration-level code `anchors` (`path/to/file.go#Symbol`, stripping comments/strings), per-repo batched `<verified_commit>..HEAD` git drift (catching PR merges with older commit dates and same-day edits), nested subproject coverage, and stray report hygiene.
 7. `kb note --domain <id> "<fact>"` — `flock`-safe one-line capture into `kb/inbox.md`.
 8. `kb change new <slug> --domain <id>` / `kb change sync <slug>` — lightweight `ADDED` / `MODIFIED` / `REMOVED` delta specs that require updating the target spec's `verified_at` before archiving.
 

@@ -10,7 +10,9 @@ type Finding struct {
 	Severity enum.Severity
 	Code     string
 	RelPath  string
+	Anchor   string
 	Message  string
+	Commits  []string
 }
 
 func (f Finding) Format() string {

@@ -3,6 +3,7 @@ package parser
 import (
 	"errors"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 
@@ -22,8 +23,9 @@ type rawFrontmatter struct {
 	Status       string   `yaml:"status"`
 	SupersededBy string   `yaml:"superseded_by"`
 	Triggers     []string `yaml:"triggers"`
-	Anchors      []string `yaml:"anchors"`
-	VerifiedAt   any      `yaml:"verified_at"`
+	Anchors        []string `yaml:"anchors"`
+	VerifiedAt     any      `yaml:"verified_at"`
+	VerifiedCommit any      `yaml:"verified_commit"`
 }
 
 type DeltaMeta struct {
@@ -51,6 +53,7 @@ type ParsedDoc struct {
 	Triggers       []string
 	Anchors        []string
 	VerifiedAt     string
+	VerifiedCommit map[string]string
 	Sections       []domain.Section
 }
 
@@ -92,6 +95,11 @@ func ParseMarkdown(relPath string, raw string) (ParsedDoc, error) {
 			return ParsedDoc{}, err
 		}
 		out.VerifiedAt = verifiedAt
+		verifiedCommit, err := NormalizeCommitMap(fm.VerifiedCommit)
+		if err != nil {
+			return ParsedDoc{}, err
+		}
+		out.VerifiedCommit = verifiedCommit
 	}
 
 	sections, firstH1 := extractSections(lines, bodyStartLine)
@@ -158,6 +166,48 @@ func ParseDeltaMeta(raw string) (DeltaMeta, error) {
 		TargetSpec: strings.TrimSpace(fm.TargetSpec),
 		CreatedAt:  createdAt,
 	}, nil
+}
+
+var commitSHARe = regexp.MustCompile(`^[0-9a-fA-F]{7,64}$`)
+
+func NormalizeCommitMap(val any) (map[string]string, error) {
+	if val == nil {
+		return nil, nil
+	}
+	switch v := val.(type) {
+	case string:
+		s := strings.ToLower(strings.TrimSpace(v))
+		if s == "" {
+			return nil, nil
+		}
+		if !commitSHARe.MatchString(s) {
+			return nil, kberrors.ErrFrontmatter
+		}
+		return map[string]string{"*": s}, nil
+	case map[string]any:
+		out := make(map[string]string, len(v))
+		for k, rawVal := range v {
+			key := strings.Trim(filepath.ToSlash(filepath.Clean(filepath.FromSlash(strings.TrimSpace(k)))), "/")
+			if key == "" {
+				key = "."
+			}
+			strVal, ok := rawVal.(string)
+			if !ok {
+				return nil, kberrors.ErrFrontmatter
+			}
+			sha := strings.ToLower(strings.TrimSpace(strVal))
+			if !commitSHARe.MatchString(sha) {
+				return nil, kberrors.ErrFrontmatter
+			}
+			out[key] = sha
+		}
+		if len(out) == 0 {
+			return nil, nil
+		}
+		return out, nil
+	default:
+		return nil, kberrors.ErrFrontmatter
+	}
 }
 
 func NormalizeDateValue(val any) (string, error) {

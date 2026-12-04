@@ -10,11 +10,13 @@ anchors:
   - "cmd/kb/cli.go#RunWithStdin"
   - "cmd/kb/grill.go#runGrill"
   - "cmd/kb/commands.go#runContext"
+  - "cmd/kb/commands.go#runStamp"
   - "cmd/kb/commands.go#runNote"
   - "internal/config/config.go#FindRoot"
   - "internal/config/config.go#Load"
   - "internal/errors/errors.go"
 verified_at: 2026-12-04
+verified_commit: "6698ea96591b"
 ---
 
 # CLI Commands & Configuration
@@ -24,18 +26,19 @@ verified_at: 2026-12-04
 - Binary entrypoint `cmd/kb/main.go` delegates to `RunWithStdin(ctx, os.Args[1:], os.Stdin, os.Stdout, os.Stderr)` and exits with its return code.
 - Supported subcommands and aliases:
   - `help`, `-h`, `--help` (also empty args) — prints usage and returns `0`.
-  - `version`, `-v`, `--version` — prints `kb <version>` (default `"0.3.0"`, overridable via `-ldflags "-X main.version=..."`) and returns `0`.
+  - `version`, `-v`, `--version` — prints `kb <version>` (default `"0.4.0"`, overridable via `-ldflags "-X main.version=..."`) and returns `0`.
   - `setup`, `install` — interactive TUI or headless installer (`--yes`/`-y`, `--lang`, `--agents`, `--home`, `--bin-dir`, `--no-bin`, `--init-project`, `--dir`).
   - `onboard` — project inventory, token estimate, and agent launcher or prompt generator (`--dir`, `--prompt`, `--mode`, `--permissions`, `--yolo`, `--agent`, `--model`, `--effort`, `--non-interactive`).
   - `grill`, `clarify`, `interview` — diff-driven interactive domain/service reconciliation (`--dir`, `--domain`, `--path`, `--prompt`, `--permissions`, `--yolo`, `--agent`, `--model`, `--effort`, `[request]`).
-  - `context`, `ctx` — deterministic path-scoped context (`--dir`, `<path...>`): governing `kb/` specs, `code-drift` git commits since `verified_at`, unmerged `kb/inbox.md` notes, open `changes/` deltas, and local `.md` docs.
+  - `context`, `ctx` — deterministic path-scoped context (`--dir`, `<path...>`): governing `kb/` specs, SHA-anchored `code-drift` git commits, unmerged `kb/inbox.md` notes, open `changes/` deltas, and local `.md` docs.
+  - `stamp` — update `verified_at` and lock `verified_commit` HEAD SHA cursors (`--dir`, `--all` or `<domain-or-spec...>`), then rebuild `kb/INDEX.md`.
   - `init` — idempotent workspace skeleton creation (`--dir`, `--name`, `--lang`, `--no-mirrors`, `--hook`).
   - `index` — rebuild `kb/INDEX.md` from active canon frontmatter (`--dir`).
   - `check` — validate budgets, mirrors, anchors, git drift, subprojects, stray reports, and index freshness (`--dir`, `--strict`, `--quiet`).
   - `find`, `search` — section search across active canon (`--dir`, `--domain`, `--archive`, `--limit`, default limit `8`).
   - `note` — concurrency-safe append to `kb/inbox.md` (`--dir`, `--domain`).
   - `change new` — scaffold `changes/<slug>/delta.md` (`--dir`, `--domain` required, `--title`).
-  - `change sync`, `change archive` — verify target spec `verified_at`, archive delta to `archive/features/`, and rebuild index (`--dir`).
+  - `change sync`, `change archive` — verify target spec `verified_at`, auto-stamp `verified_commit`, archive delta to `archive/features/`, and rebuild index (`--dir`).
   - `subprojects` — audit nested `.git` subproject coverage (`--dir`).
   - `status` — one-screen summary of domains, canon docs, subproject coverage, errors, suspect, and warnings (`--dir`).
 

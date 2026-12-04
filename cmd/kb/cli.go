@@ -14,7 +14,7 @@ import (
 	"github.com/mdwitr0/kb/internal/workspace"
 )
 
-var version = "0.3.0"
+var version = "0.4.0"
 
 func Run(ctx context.Context, args []string, stdout io.Writer, stderr io.Writer) int {
 	return RunWithStdin(ctx, args, strings.NewReader(""), stdout, stderr)
@@ -44,6 +44,8 @@ func RunWithStdin(ctx context.Context, args []string, stdin io.Reader, stdout io
 		return runGrill(ctx, rest, stdin, stdout, stderr)
 	case "context", "ctx":
 		return runContext(ctx, rest, stdout, stderr)
+	case "stamp":
+		return runStamp(ctx, rest, stdout, stderr)
 	case "init":
 		return runInit(rest, stdout, stderr)
 	case "index":
@@ -291,6 +293,7 @@ Usage:
   kb onboard [--mode docs|deep] [--yolo] [--prompt]    Analyze existing project docs & code and populate kb/
   kb grill [--domain <id>] [--path <dir>] [request]    Diff-driven interview to reconcile specs, code & intent
   kb context <path...>                                 Exact governing specs, git drift & notes for path(s)
+  kb stamp [--all] [domain-or-spec...]                 Stamp verified_at & verified_commit SHA cursor on spec(s)
   kb index                                             Rebuild kb/INDEX.md from canon headers
   kb check [--strict] [--quiet]                        Verify budgets, mirrors, code anchors, and drift
   kb find [--domain <id>] [--archive] <query>          Search active canon (or archive with --archive)

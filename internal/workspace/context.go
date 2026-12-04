@@ -13,10 +13,7 @@ import (
 	kberrors "github.com/mdwitr0/kb/internal/errors"
 )
 
-const (
-	maxContextLocalDocs  = 20
-	maxContextGitCommits = 5
-)
+const maxContextLocalDocs = 20
 
 type ContextOptions struct {
 	StartDir string
@@ -144,11 +141,11 @@ func InspectPathContext(ctx context.Context, rootDir string, cfg config.Config, 
 			if f.Code != "code-drift" && !strings.HasPrefix(f.Code, "anchor-") {
 				continue
 			}
-			if findingOverlapsTargets(rep.CanonDocs, f, rep.TargetPaths) {
+			if findingOverlapsTargets(f, rep.TargetPaths) {
 				rep.DriftFindings = append(rep.DriftFindings, f)
 			}
 		}
-		rep.DriftLogs = collectScopedDriftLogs(ctx, rootAbs, rep.CanonDocs, rep.DriftFindings, rep.TargetPaths)
+		rep.DriftLogs = collectScopedDriftLogs(rep.CanonDocs, rep.DriftFindings)
 	}
 
 	rep.InboxNotes = collectPathInboxNotes(rootAbs, cfg, domainSet, rep.TargetPaths)
@@ -203,7 +200,11 @@ func FormatPathContext(rep PathContext, ru bool) string {
 			_, _ = fmt.Fprintf(&b, "  - `[%s] %s` %s: %s\n", f.Severity, f.Code, f.RelPath, f.Message)
 		}
 		for _, dl := range rep.DriftLogs {
-			_, _ = fmt.Fprintf(&b, "  - Commits in `%s` since `%s`:\n", dl.Anchor, dl.VerifiedAt)
+			sinceLabel := dl.VerifiedAt
+			if sinceLabel == "" {
+				sinceLabel = "verified_commit"
+			}
+			_, _ = fmt.Fprintf(&b, "  - Commits in `%s` (since `%s`):\n", dl.Anchor, sinceLabel)
 			for _, c := range dl.Commits {
 				_, _ = fmt.Fprintf(&b, "    - `%s`\n", c)
 			}

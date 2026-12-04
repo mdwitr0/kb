@@ -10,7 +10,11 @@ anchors:
   - "internal/parser/terms.go#ExpandQueryTerms"
   - "internal/workspace/scan.go#ScanCanon"
   - "internal/workspace/search.go#Search"
-  - "internal/workspace/anchors.go#checkDocsMetadataAndAnchors"
+  - "internal/workspace/drift.go#checkDocsMetadataAndAnchors"
+  - "internal/workspace/drift-git.go#parseBatchedGitLog"
+  - "internal/workspace/symbols.go#checkAnchorSymbol"
+  - "internal/workspace/symbols-strip.go#stripCommentsAndStrings"
+  - "internal/workspace/stamp.go#StampSpecs"
   - "internal/workspace/check.go#Check"
   - "internal/workspace/subprojects.go#DiscoverSubprojects"
   - "internal/workspace/index.go#RenderIndex"
@@ -18,6 +22,7 @@ anchors:
   - "internal/workspace/change.go#ArchiveChange"
   - "internal/workspace/init.go#Init"
 verified_at: 2026-12-04
+verified_commit: "6698ea96591b"
 ---
 
 # Canon, Search, Drift & Subprojects
@@ -26,7 +31,7 @@ verified_at: 2026-12-04
 
 - `ScanCanon` walks `kb_dir` recursively (skipping dotfiles, `INDEX.md`, `inbox.md`, `README.md`, and `ignore_globs`) plus `extra_canon` globs. Files over `2 MiB` (`maxReadBytes`) are rejected.
 - Documents inside `kb_dir` **must** start with YAML frontmatter (`---` ... `---` or `...`); `extra_canon` files may omit frontmatter and inherit `kind` / `default_domain` (or parent directory name when `domain_from_parent: true`).
-- Supported frontmatter fields: `title` (fallback: `name`, first `# H1`, or filename), `description`, `domain`, `kind` (`spec`, `decision`, `runbook`, `reference`), `status` (`active` default, `superseded`, `draft`), `superseded_by`, `triggers`, `anchors`, `verified_at` (`YYYY-MM-DD`).
+- Supported frontmatter fields: `title` (fallback: `name`, first `# H1`, or filename), `description`, `domain`, `kind` (`spec`, `decision`, `runbook`, `reference`), `status` (`active` default, `superseded`, `draft`), `superseded_by`, `triggers`, `anchors`, `verified_at` (`YYYY-MM-DD`), `verified_commit` (scalar SHA or per-repo `map[string]string` normalized via `parser.NormalizeCommitMap`).
 - Default `kind` inside `kb_dir` is inferred from top folder (`specs/` -> `spec`, `decisions/` -> `decision`, `runbooks/` -> `runbook`, `references/` -> `reference`).
 - `extractSections` splits Markdown body on `#` and `##` headings while respecting fenced code blocks (`` ``` `` and `~~~`).
 
@@ -50,14 +55,18 @@ verified_at: 2026-12-04
 - Default mode fails (`exit 1`) on `error`; `--strict` also fails on `suspect` and `warn`.
 - Key finding codes:
   - **Errors:** `frontmatter-missing`, `frontmatter-invalid`, `domain-unknown`, `verified-at-missing` (required on active `spec`/`runbook` inside `kb/`), `budget-exceeded` (`doc_max_bytes`, `index_max_bytes`, root `max_bytes`), `superseded-target-missing`, `superseded-target-unknown`, `anchor-outside-root`, `anchor-missing`, `anchor-symbol-missing`, `git-check-failed`, `root-missing`, `mirror-missing`, `mirror-broken`, `mirror-drift`, `index-missing`, `index-stale`, `nested-kb-forbidden`.
-  - **Suspect:** `code-drift` (nearest `.git` repo has a commit touching an anchored path newer than `verified_at`).
-  - **Warnings:** `inbox-overflow` (bullet entries in `kb/inbox.md` exceed `inbox_max_lines`), `subproject-uncovered`, `dated-report-outside-archive` (filename matching `20YY-MM[-DD]` in `report_scan_dirs`).
+  - **Suspect:** `code-drift` (anchored path has commits in `<verified_commit>..HEAD`, or after the spec's last clean commit / `--first-parent` merge date).
+  - **Warnings:** `inbox-overflow` (bullet entries in `kb/inbox.md` exceed `inbox_max_lines`), `subproject-uncovered`, `anchor-scan-limit`, `dated-report-outside-archive` (filename matching `20YY-MM[-DD]` in `report_scan_dirs`).
 
-## Git Code Anchors & Symbol Checks
+## Git Code Anchors, SHA Drift Cursor & Declaration Checks
 
 - Anchor syntax: `path/to/file`, `path/to/dir`, or `path/to/file#Symbol`.
-- Symbol lookup (`symbolExists`) checks identifier boundaries (`isIdentByte`) in the file or walks a directory up to `2000` files (`maxSymbolScanFiles`), skipping `.git`, `node_modules`, and `vendor`.
-- For git drift, `latestGitDate` resolves the **nearest** `.git` root upward from the anchor target and runs `git -C <gitRoot> log -1 --format=%cs -- <rel>` with a 3-second timeout and `LC_ALL=C` (handling unborn branches gracefully).
+- Declaration lookup (`checkAnchorSymbol` in `symbols.go` + `symbols-strip.go`) strips line/block comments and string literals per language (`C-style`, `Python/Hash`, `SQL`), checks UTF-8 rune boundaries (`utf8.DecodeLastRuneInString` / `utf8.DecodeRuneInString`), matches declarations (`func`, `type`, `const`, `var`, interface methods, `class`, `def`, `fn`, etc. rather than call sites), skips test files on directory anchors, and caps directory scans at `10000` files (`maxSymbolScanFiles`), emitting `[warn] anchor-scan-limit` if exceeded.
+- Batched SHA drift engine (`driftEngine` in `drift.go` + `drift-git.go`):
+  - Caches `git status --porcelain=v1 -b -uall` and `git log -c <baseSHA>..HEAD --name-only` once per repository (`4s` timeout, `LC_ALL=C`).
+  - Uses explicit `verified_commit` first (scalar or per-subrepo map key), or falls back to the last git commit touching a clean same-repo spec (`lastCommitTouchingFile`) so merged PR branches with older commit dates and same-day evening edits are caught deterministically; skips atomic commits that updated both the spec and the anchored path together.
+  - Falls back to `git log -5 -m --first-parent` date comparison when a spec has no SHA cursor yet.
+  - `StampSpecs` (`kb stamp`) resolves HEAD SHAs across all anchored git roots and updates `verified_at` + `verified_commit` in spec frontmatter.
 
 ## Multi-Repo Subproject Aggregation
 
@@ -71,4 +80,4 @@ verified_at: 2026-12-04
 - `kb init` is idempotent: creates `kb/{specs,decisions,runbooks,inbox.md}`, `changes/`, `archive/{reports,features}`, adds `archive/` to `.rgignore`, symlinks `AGENTS.md` and `GEMINI.md` to `CLAUDE.md` (backing up diverging mirror files to `archive/kb-backup-<unix>/`), optionally installs `# kb-pre-commit-gate` (`kb check --quiet`) in git hooks, and builds `kb/INDEX.md`.
 - `kb note` normalizes whitespace and appends `- [YYYY-MM-DD HH:MM] [<domain|general>] <fact>` to `kb/inbox.md` under exclusive file lock (`flock` on Unix, `LockFileEx` on Windows) + `f.Sync()`.
 - `kb change new <slug> --domain <id>` validates slug `^[a-z0-9][a-z0-9-]{1,62}$` and creates `changes/<slug>/delta.md` with `ADDED` / `MODIFIED` / `REMOVED` sections.
-- `kb change sync <slug>` verifies at least one non-empty delta item (>= 3 runes), checks that the target spec's `verified_at` is present and `>= created_at`, scans canon for errors, moves `changes/<slug>` to `archive/features/YYYY-MM-DD-<slug>`, and rebuilds `kb/INDEX.md`.
+- `kb change sync <slug>` verifies at least one non-empty delta item (>= 3 runes), checks that the target spec's `verified_at` is present and `>= created_at`, stamps `verified_commit` on the target domain spec, scans canon for errors, moves `changes/<slug>` to `archive/features/YYYY-MM-DD-<slug>`, and rebuilds `kb/INDEX.md`.

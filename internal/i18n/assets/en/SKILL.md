@@ -38,14 +38,14 @@ If `kb` is not in `PATH` yet (`command -v kb`), install the static binary first:
 - Manage domain rule changes via delta specs in the root workspace:
   1. `kb change new <slug> --domain <id> --title "<title>"`
   2. Fill `ADDED`, `MODIFIED`, or `REMOVED` in `changes/<slug>/delta.md`.
-  3. On release, fold the change into `kb/specs/<domain>.md`, update `verified_at` to today's date, and archive the delta: `kb change sync <slug>`.
+  3. On release, fold the change into `kb/specs/<domain>.md`, run `kb stamp <domain>` (or `kb change sync <slug>`, which updates `verified_at` + `verified_commit` automatically), and archive the delta: `kb change sync <slug>`.
 
 ## Canon Hygiene
 
 - `kb/specs/` describes **only current behavior**. Overwrite outdated behavior in place instead of appending dated changelog notes.
 - Architectural rationale ("why") and bans belong in `kb/decisions/` (`kind: decision`). When superseded, set `status: superseded` and `superseded_by: <new-doc>`.
 - Declare `anchors` in spec frontmatter (`path/to/file` or `path/to/file#Symbol`, including paths inside nested subprojects).
-- Run `kb index && kb check` after editing memory. `code-drift` (`suspect`) means anchored code changed in git after `verified_at` and the spec must be re-verified against code.
+- Run `kb stamp <domain> && kb check` (or `kb index && kb check`) after verifying a spec against code. `code-drift` (`suspect`) means anchored code has commits after `verified_commit` (including merged feature branches and same-day commits) and the spec must be re-verified against code before re-stamping.
 
 ## Clarifying Requirements & Reconciling Drift (`kb grill`)
 
@@ -53,10 +53,10 @@ When the user wants to clarify business rules, audit a service/domain where docs
 1. Run `kb grill --prompt "<user request>"` (or map the user's words to the exact service folder via `kb/INDEX.md` / `kb subprojects` and run `kb context <service-path>`).
 2. Perform silent recon across the governing `kb/` spec(s), local docs, `code-drift` commits, and source code inside `<service-path>` — do NOT dump a generic code summary.
 3. Ask **strictly one evidence-backed question per turn** citing exact `path:line` behavior and 2–3 numbered options, only where Docs != Code, Code != Code, or risky edge cases exist.
-4. Separate confirmed answers into 3 buckets: verified current code behavior -> `kb/specs/<domain>.md`; rationale/bans -> `kb/decisions/`; places where current code violates business intent -> `kb change new <slug> --domain <domain>` (`changes/<slug>/delta.md` — never write unimplemented wishful rules into `kb/specs/`). Finish with `kb index && kb check --strict && kb status`.
+4. Separate confirmed answers into 3 buckets: verified current code behavior -> `kb/specs/<domain>.md`; rationale/bans -> `kb/decisions/`; places where current code violates business intent -> `kb change new <slug> --domain <domain>` (`changes/<slug>/delta.md` — never write unimplemented wishful rules into `kb/specs/`). Finish with `kb stamp <domain> && kb check --strict && kb status`.
 
 ## Initial Onboarding of an Existing Project (`kb onboard`)
 
 When asked to onboard or migrate existing documentation of a repository into `kb`:
 1. Run `kb onboard --prompt` (after `kb init` if `kb.yaml` is not created yet) to obtain the complete inventory of existing Markdown docs, dated reports, and nested git subprojects.
-2. Read the discovered docs, verify claims against real code, configure real domains and synonyms in `kb.yaml`, write `kb/specs/<domain>.md` with code `anchors` covering all active subprojects (without modifying files inside nested subprojects), move dated reports into `archive/reports/`, and finish with `kb index && kb check --strict`.
+2. Read the discovered docs, verify claims against real code, configure real domains and synonyms in `kb.yaml`, write `kb/specs/<domain>.md` with code `anchors` covering all active subprojects (without modifying files inside nested subprojects), move dated reports into `archive/reports/`, and finish with `kb stamp --all && kb check --strict`.

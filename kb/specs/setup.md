@@ -18,6 +18,7 @@ anchors:
   - "skills/kb/SKILL.md"
   - "rules/kb.md"
 verified_at: 2026-12-04
+verified_commit: "6698ea96591b"
 ---
 
 # Installer, Agent Targets & TUI

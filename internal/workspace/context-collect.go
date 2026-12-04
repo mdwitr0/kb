@@ -5,11 +5,9 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
-	"time"
 
 	"github.com/mdwitr0/kb/internal/config"
 	"github.com/mdwitr0/kb/internal/domain"
@@ -99,28 +97,20 @@ func deduplicateRelPaths(set map[string]bool) []string {
 	return out
 }
 
-func findingOverlapsTargets(docs []domain.Document, f domain.Finding, targets []string) bool {
-	for _, d := range docs {
-		if d.RelPath != f.RelPath {
-			continue
-		}
-		for _, anc := range d.Anchors {
-			ancPath, _ := splitAnchor(anc)
-			if ancPath == "" || !strings.Contains(f.Message, fmt.Sprintf("%q", ancPath)) {
-				continue
-			}
-			normAnc := normalizeAnchorRel(ancPath)
-			for _, tp := range targets {
-				if pathsOverlap(tp, normAnc) {
-					return true
-				}
-			}
+func findingOverlapsTargets(f domain.Finding, targets []string) bool {
+	if f.Anchor == "" {
+		return true
+	}
+	normAnc := normalizeAnchorRel(f.Anchor)
+	for _, tp := range targets {
+		if pathsOverlap(tp, normAnc) {
+			return true
 		}
 	}
 	return false
 }
 
-func collectScopedDriftLogs(ctx context.Context, rootAbs string, docs []domain.Document, findings []domain.Finding, targets []string) []DriftLog {
+func collectScopedDriftLogs(docs []domain.Document, findings []domain.Finding) []DriftLog {
 	byPath := make(map[string]domain.Document, len(docs))
 	for _, d := range docs {
 		byPath[d.RelPath] = d
@@ -129,86 +119,26 @@ func collectScopedDriftLogs(ctx context.Context, rootAbs string, docs []domain.D
 	var logs []DriftLog
 
 	for _, f := range findings {
-		if f.Code != "code-drift" {
+		if f.Code != "code-drift" || len(f.Commits) == 0 {
 			continue
 		}
-		doc, ok := byPath[f.RelPath]
-		if !ok || doc.VerifiedAt == "" {
+		key := f.RelPath + "::" + f.Anchor
+		if seen[key] {
 			continue
 		}
-		for _, anc := range doc.Anchors {
-			ancPath, _ := splitAnchor(anc)
-			if ancPath == "" || !strings.Contains(f.Message, fmt.Sprintf("%q", ancPath)) {
-				continue
-			}
-			normAnc := normalizeAnchorRel(ancPath)
-			logRel := normAnc
-			matched := false
-			for _, tp := range targets {
-				if pathsOverlap(tp, normAnc) {
-					matched = true
-					if len(tp) > len(normAnc) && tp != "." {
-						logRel = tp
-					}
-					break
-				}
-			}
-			if !matched {
-				continue
-			}
-			key := f.RelPath + "::" + logRel
-			if seen[key] {
-				continue
-			}
-			seen[key] = true
-			commits := gitCommitsSinceDate(ctx, filepath.Join(rootAbs, filepath.FromSlash(logRel)), doc.VerifiedAt)
-			if len(commits) > 0 {
-				logs = append(logs, DriftLog{
-					SpecRelPath: f.RelPath,
-					Anchor:      logRel,
-					VerifiedAt:  doc.VerifiedAt,
-					Commits:     commits,
-				})
-			}
+		seen[key] = true
+		ver := ""
+		if doc, ok := byPath[f.RelPath]; ok {
+			ver = doc.VerifiedAt
 		}
+		logs = append(logs, DriftLog{
+			SpecRelPath: f.RelPath,
+			Anchor:      f.Anchor,
+			VerifiedAt:  ver,
+			Commits:     f.Commits,
+		})
 	}
 	return logs
-}
-
-func gitCommitsSinceDate(ctx context.Context, targetAbs string, verifiedAt string) []string {
-	info, err := os.Stat(targetAbs)
-	if err != nil {
-		return nil
-	}
-	searchDir := targetAbs
-	if !info.IsDir() {
-		searchDir = filepath.Dir(targetAbs)
-	}
-	gitRoot := findNearestGitRoot(searchDir)
-	if gitRoot == "" {
-		return nil
-	}
-	rel, err := filepath.Rel(gitRoot, targetAbs)
-	if err != nil {
-		return nil
-	}
-	cmdCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
-	defer cancel()
-
-	args := []string{"-C", gitRoot, "log", fmt.Sprintf("-%d", maxContextGitCommits), "--since=" + verifiedAt, "--format=%cs %h %s", "--", rel}
-	cmd := exec.CommandContext(cmdCtx, "git", args...)
-	cmd.Env = append(os.Environ(), "LC_ALL=C")
-	out, err := cmd.Output()
-	if err != nil {
-		return nil
-	}
-	var lines []string
-	for _, ln := range strings.Split(strings.TrimSpace(string(out)), "\n") {
-		if trimmed := strings.TrimSpace(ln); trimmed != "" {
-			lines = append(lines, trimmed)
-		}
-	}
-	return lines
 }
 
 func collectPathInboxNotes(rootAbs string, cfg config.Config, domains map[string]bool, targets []string) []string {

@@ -65,10 +65,10 @@ npx skills add mdwitr0/kb
 
 ## How `kb` Works
 
-All project knowledge stays in regular Git-tracked Markdown files, backed by fast deterministic CLI checks (`< 40 ms`):
+All project knowledge stays in regular Git-tracked Markdown files, with `< 40 ms` in-memory search and per-repository batched Git drift checks:
 
 - **Root map across frontends & backends (`kb/INDEX.md` + `kb subprojects`):** In workspaces with dozens of nested `.git` repositories, all living specs live in one root `kb/` without modifying subproject git trees. Agents walking inside any nested service resolve the root `kb.yaml` automatically and prioritize root `kb/` over stale local `README.md`s.
-- **Exact per-service context & Git drift (`kb context <path>` + `kb check`):** Specs declare `anchors` (`services/billing/pay.go#VerifyHMACSignature`) and `verified_at: YYYY-MM-DD`. Before editing a service, the agent runs `kb context <service-path>` and immediately sees the governing spec, any deleted `#Symbol` anchors, and exact `git log` commits touching that service since `verified_at` (`code-drift`).
+- **Exact per-service context & SHA-anchored Git drift (`kb context <path>` + `kb check` + `kb stamp`):** Specs declare `anchors` (`services/billing/pay.go#VerifyHMACSignature`), `verified_at`, and `verified_commit` SHA cursors. Before editing a service, the agent runs `kb context <service-path>` and immediately sees the governing spec, any deleted `#Symbol` declarations (ignoring leftover comments and test mocks), and exact `<verified_commit>..HEAD` commits — catching merged PR branches with older commit dates and same-day edits alike.
 - **Diff-driven spec & code reconciliation (`kb grill`):** Instead of blindly turning buggy code into specs, `kb grill` cross-checks docs against source code for a target service, asks one `path:line` question at a time on genuine contradictions and edge cases, and separates current code behavior (`kb/specs/`), architectural rationale (`kb/decisions/`), and code bugs (`changes/*/delta.md`).
 - **Active canon vs. cold archive (`kb find`):** Living specs live in `kb/specs/` and `kb/decisions/`. Dated postmortems and synced feature deltas live in `archive/` (added to `.rgignore`), hidden from `ripgrep` and `kb find` unless `--archive` is passed explicitly.
 - **Byte budgets & unified entrypoints:** `AGENTS.md` and `GEMINI.md` symlink to a concise `CLAUDE.md`, and `kb check` enforces size limits in `pre-commit`.
@@ -90,7 +90,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | **Primary role** | Static bootstrap prompt | Change proposals & delta specs | Task graph & issue queue | External search over docs/chats | **Living domain specs & Git-verified project memory** |
 | **Agent file freedom** | Full (single file) | Full (Markdown) | CLI / Dolt SQL | Restricted behind API calls | **Full (plain Markdown in Git)** |
-| **Detects code-to-doc drift** | No | No | N/A (tracks tasks) | No | **Yes (`git log` vs `verified_at` + `#Symbol`)** |
+| **Detects code-to-doc drift** | No | No | N/A (tracks tasks) | No | **Yes (SHA cursor `<commit>..HEAD` + `#Symbol` decls)** |
 | **Isolates old postmortems** | No | Archives change folders | Closes issues | Often retrieves stale pages | **Yes (`.rgignore` + active-only `kb find`)** |
 | **Multi-repo root map** | Manual copy-paste | Per-repo | Per-repo / Dolt | External workspace | **Built-in (`kb subprojects` + upward root walk)** |
 | **Token-safe onboarding** | Manual | Manual / slash cmd | N/A | Full indexing | **Built-in (`kb onboard` with token estimate)** |
@@ -176,10 +176,11 @@ anchors:
   - "services/billing/cmd"
   - "services/billing/pay.go#VerifyHMACSignature"
 verified_at: 2026-12-04
+verified_commit: "7f83d10c2a19"
 ---
 ```
 
-For each entry in `anchors`, `kb check` resolves the nearest `.git` root (both root monorepos and nested service repos), checks `#Symbol` existence, and compares the latest commit date on that path against `verified_at`.
+For each entry in `anchors`, `kb check` resolves the nearest `.git` root (both root monorepos and nested service repos, where `verified_commit` becomes a per-repo SHA map), verifies `#Symbol` declarations after stripping comments and string literals, and checks `<verified_commit>..HEAD` via a single batched `git log` per repository. Run `kb stamp <domain>` (or `kb stamp --all`) after verifying specs against code to lock the current HEAD cursor.
 
 ---
 
@@ -191,7 +192,8 @@ For each entry in `anchors`, `kb check` resolves the nearest `.git` root (both r
 | `kb init [--lang en\|ru] [--name <proj>] [--hook]` | Initialize `kb` skeleton, symlinks, `.rgignore`, and optional pre-commit hook |
 | `kb onboard [--mode docs\|deep] [--yolo] [--model <id>] [--prompt]` | Estimate token cost, pick model & permissions, and migrate docs into `kb/` |
 | `kb grill [--domain <id>] [--path <dir>] [--prompt] [request]` | Diff-driven 1-by-1 interview to reconcile business intent, docs, and code |
-| `kb context <path...>` | Exact slice for path(s): governing `kb/` specs, `code-drift` commits, inbox notes, and open deltas |
+| `kb context <path...>` | Exact slice for path(s): governing `kb/` specs, SHA-anchored `code-drift` commits, inbox notes, and open deltas |
+| `kb stamp [--all] [domain-or-spec...]` | Update `verified_at` and lock `verified_commit` HEAD SHA cursors on specs |
 | `kb find [--domain <id>] [--archive] <query>` | Search active canon sections (`< 40 ms`, EN/RU stemming + project synonyms) |
 | `kb note [--domain <id>] <fact>` | Concurrency-safe (`flock`) one-line append to `kb/inbox.md` |
 | `kb index` | Rebuild `kb/INDEX.md` from canon frontmatter and `extra_canon` globs |

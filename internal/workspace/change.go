@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"time"
 
 	"github.com/mdwitr0/kb/internal/config"
+	"github.com/mdwitr0/kb/internal/domain"
 	"github.com/mdwitr0/kb/internal/enum"
 	kberrors "github.com/mdwitr0/kb/internal/errors"
 	"github.com/mdwitr0/kb/internal/parser"
@@ -128,6 +130,23 @@ func ArchiveChange(rootDir string, cfg config.Config, slug string, now time.Time
 	}
 	if parsedSpec.VerifiedAt == "" || (meta.CreatedAt != "" && parsedSpec.VerifiedAt < meta.CreatedAt) {
 		return "", kberrors.ErrSpecNotUpdated
+	}
+
+	// Always stamp fresh verified_commit SHA cursor on the synced spec if git HEAD exists
+	rootAbs, absErr := filepath.Abs(rootDir)
+	if absErr != nil {
+		rootAbs = rootDir
+	}
+	specDoc := domain.Document{
+		RelPath: specRel,
+		AbsPath: specAbs,
+		Anchors: parsedSpec.Anchors,
+	}
+	commits := resolveAnchorHeadCommits(context.Background(), rootAbs, specDoc, make(map[string]string))
+	if len(commits) > 0 {
+		if err := rewriteFrontmatterVerification(specAbs, parsedSpec.VerifiedAt, commits); err != nil {
+			return "", err
+		}
 	}
 
 	docs, findings := ScanCanon(rootDir, cfg)

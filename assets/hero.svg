@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 430" width="940" height="430" role="img" aria-label="kb terminal overview: git-anchored drift detection and active canon search">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 456" width="960" height="456" role="img" aria-label="kb terminal demo: SHA-anchored drift detection across PR merges and instant canon lookup">
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#0b0f17"/>
@@ -8,15 +8,54 @@
       <stop offset="0%" stop-color="#38bdf8"/>
       <stop offset="100%" stop-color="#34d399"/>
     </linearGradient>
+    <style>
+      .s1 { animation: step1 11s infinite; }
+      .s2 { animation: step2 11s infinite; }
+      .s3 { animation: step3 11s infinite; }
+      .s4 { animation: step4 11s infinite; }
+      .s5 { animation: step5 11s infinite; }
+      .cursor { animation: blink 1s steps(2, start) infinite; }
+      @keyframes step1 {
+        0%, 4% { opacity: 0; transform: translateY(3px); }
+        9%, 94% { opacity: 1; transform: translateY(0); }
+        98%, 100% { opacity: 0; }
+      }
+      @keyframes step2 {
+        0%, 16% { opacity: 0; transform: translateY(3px); }
+        22%, 94% { opacity: 1; transform: translateY(0); }
+        98%, 100% { opacity: 0; }
+      }
+      @keyframes step3 {
+        0%, 34% { opacity: 0; transform: translateY(3px); }
+        40%, 94% { opacity: 1; transform: translateY(0); }
+        98%, 100% { opacity: 0; }
+      }
+      @keyframes step4 {
+        0%, 52% { opacity: 0; transform: translateY(3px); }
+        58%, 94% { opacity: 1; transform: translateY(0); }
+        98%, 100% { opacity: 0; }
+      }
+      @keyframes step5 {
+        0%, 66% { opacity: 0; transform: translateY(3px); }
+        72%, 94% { opacity: 1; transform: translateY(0); }
+        98%, 100% { opacity: 0; }
+      }
+      @keyframes blink {
+        to { opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .s1, .s2, .s3, .s4, .s5, .cursor { animation: none !important; opacity: 1 !important; transform: none !important; }
+      }
+    </style>
   </defs>
 
   <!-- Outer Frame -->
-  <rect x="2" y="2" width="936" height="426" rx="14" fill="url(#bgGrad)" stroke="#263042" stroke-width="1.5"/>
+  <rect x="2" y="2" width="956" height="452" rx="14" fill="url(#bgGrad)" stroke="#263042" stroke-width="1.5"/>
 
   <!-- Top Title Bar -->
-  <rect x="2" y="2" width="936" height="44" rx="14" fill="#131b29"/>
-  <rect x="2" y="32" width="936" height="14" fill="#131b29"/>
-  <line x1="2" y1="46" x2="938" y2="46" stroke="#263042" stroke-width="1"/>
+  <rect x="2" y="2" width="956" height="44" rx="14" fill="#131b29"/>
+  <rect x="2" y="32" width="956" height="14" fill="#131b29"/>
+  <line x1="2" y1="46" x2="958" y2="46" stroke="#263042" stroke-width="1"/>
 
   <!-- Window Dots -->
   <circle cx="24" cy="24" r="6" fill="#ff5f56"/>
@@ -24,64 +63,80 @@
   <circle cx="64" cy="24" r="6" fill="#27c93f"/>
 
   <!-- Header Title -->
-  <text x="470" y="29" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">kb — git-anchored project memory · zero DB · &lt; 40 ms lookup</text>
+  <text x="480" y="29" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="600">kb — SHA-anchored project memory · zero DB · &lt; 40 ms search</text>
 
   <!-- Vertical Divider -->
-  <line x1="470" y1="46" x2="470" y2="428" stroke="#263042" stroke-width="1"/>
+  <line x1="488" y1="46" x2="488" y2="454" stroke="#263042" stroke-width="1"/>
 
-  <!-- LEFT PANE: Drift & Hygiene Gate -->
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5">
-    <text x="24" y="76" fill="#94a3b8" font-size="11.5" font-weight="600">1. CATCH SPEC-TO-CODE DRIFT IN GIT</text>
+  <!-- LEFT PANE: PR Merge -> Deterministic Context Drift -> Stamp -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">
+    <text x="24" y="74" fill="#94a3b8" font-size="11" font-weight="600">1. CATCH MERGED PR DRIFT VIA SHA CURSOR</text>
 
-    <text x="24" y="106" fill="#38bdf8" font-weight="700">$</text>
-    <text x="38" y="106" fill="#f8fafc" font-weight="600">kb check --strict</text>
+    <g class="s1">
+      <text x="24" y="100" fill="#38bdf8" font-weight="700">$</text>
+      <text x="38" y="100" fill="#f8fafc" font-weight="600">git merge --no-ff feat/fee-bump</text>
+      <text x="24" y="118" fill="#64748b">Merge made by 'ort' · services/billing/pay.go | 6 ++++--</text>
+    </g>
 
-    <rect x="24" y="120" width="422" height="72" rx="6" fill="#1e1b18" stroke="#78350f" stroke-width="1"/>
-    <text x="34" y="140" fill="#fbbf24" font-weight="700">[suspect] code-drift</text>
-    <text x="192" y="140" fill="#e2e8f0">kb/specs/billing.md</text>
-    <text x="34" y="160" fill="#94a3b8">anchor: services/billing/pay.go#VerifyHMAC</text>
-    <text x="34" y="178" fill="#cbd5e1">git commit 2026-12-03 &gt; verified_at 2026-11-18</text>
+    <g class="s2">
+      <text x="24" y="146" fill="#38bdf8" font-weight="700">$</text>
+      <text x="38" y="146" fill="#f8fafc" font-weight="600">kb context services/billing</text>
 
-    <rect x="24" y="202" width="422" height="54" rx="6" fill="#22161b" stroke="#7f1d1d" stroke-width="1"/>
-    <text x="34" y="222" fill="#f87171" font-weight="700">[error] stray-report</text>
-    <text x="192" y="222" fill="#e2e8f0">docs/outage-2026-10-15.md</text>
-    <text x="34" y="242" fill="#94a3b8">move dated postmortem to archive/reports/</text>
+      <rect x="24" y="158" width="442" height="108" rx="6" fill="#1e1b18" stroke="#78350f" stroke-width="1"/>
+      <text x="34" y="178" fill="#fbbf24" font-weight="700">[suspect] code-drift</text>
+      <text x="188" y="178" fill="#e2e8f0">kb/specs/billing.md</text>
+      <text x="34" y="198" fill="#94a3b8">anchor: services/billing/pay.go#Pay (a41c92e..HEAD)</text>
+      <text x="34" y="218" fill="#cbd5e1">• 2026-12-02 91e04b2 feat(billing): bump fee to 2.5%</text>
+      <text x="34" y="238" fill="#fca5a5">• Open delta: changes/fee-bump/delta.md</text>
+      <text x="34" y="255" fill="#94a3b8">→ Inspect diff above before trusting spec prose</text>
+    </g>
 
-    <text x="24" y="286" fill="#64748b"># Re-verify spec against pay.go &amp; archive report:</text>
-    <text x="24" y="310" fill="#38bdf8" font-weight="700">$</text>
-    <text x="38" y="310" fill="#f8fafc" font-weight="600">kb index &amp;&amp; kb check --strict</text>
+    <g class="s4">
+      <text x="24" y="294" fill="#64748b"># Update spec, lock HEAD SHA cursor &amp; verify:</text>
+      <text x="24" y="316" fill="#38bdf8" font-weight="700">$</text>
+      <text x="38" y="316" fill="#f8fafc" font-weight="600">kb stamp billing &amp;&amp; kb check --strict</text>
+    </g>
 
-    <rect x="24" y="326" width="422" height="76" rx="6" fill="#0f241d" stroke="#065f46" stroke-width="1"/>
-    <text x="34" y="348" fill="#34d399" font-weight="700">✓ OK kb check (platform)</text>
-    <text x="34" y="369" fill="#cbd5e1">42 active specs · 36/36 subrepos covered</text>
-    <text x="34" y="388" fill="#94a3b8">0 errors · 0 suspect drift · 0 stray reports</text>
+    <g class="s5">
+      <rect x="24" y="330" width="442" height="98" rx="6" fill="#0f241d" stroke="#065f46" stroke-width="1"/>
+      <text x="34" y="352" fill="#34d399" font-weight="700">✓ stamped kb/specs/billing.md (verified_commit: 7f83d10c2a19)</text>
+      <text x="34" y="374" fill="#34d399" font-weight="700">✓ OK kb check (platform)</text>
+      <text x="34" y="395" fill="#cbd5e1">42 active specs · #Symbol decls verified · 36/36 subrepos</text>
+      <text x="34" y="414" fill="#94a3b8">0 errors · 0 suspect drift · 0 stray reports</text>
+    </g>
   </g>
 
   <!-- RIGHT PANE: Instant Active Lookup -->
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12.5">
-    <text x="494" y="76" fill="#94a3b8" font-size="11.5" font-weight="600">2. INSTANT LOOKUP ACROSS SUBREPOS</text>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12">
+    <text x="510" y="74" fill="#94a3b8" font-size="11" font-weight="600">2. INSTANT CANON SEARCH FROM ANY SUBREPO</text>
 
-    <text x="494" y="106" fill="#64748b">~/workspace/services/billing</text>
-    <text x="494" y="128" fill="#38bdf8" font-weight="700">$</text>
-    <text x="508" y="128" fill="#f8fafc" font-weight="600">kb find "webhook retry"</text>
+    <g class="s3">
+      <text x="510" y="100" fill="#64748b">~/workspace/services/billing (nested .git)</text>
+      <text x="510" y="122" fill="#38bdf8" font-weight="700">$</text>
+      <text x="524" y="122" fill="#f8fafc" font-weight="600">kb find "webhook retry"</text>
+      <rect class="cursor" x="694" y="110" width="7" height="14" fill="#38bdf8"/>
 
-    <rect x="494" y="144" width="422" height="106" rx="6" fill="#131d2e" stroke="#1e3a5f" stroke-width="1"/>
-    <text x="504" y="166" fill="#38bdf8" font-weight="700">[9.40]</text>
-    <text x="556" y="166" fill="#f8fafc" font-weight="600">kb/specs/billing.md:34-61</text>
-    <text x="504" y="186" fill="#a7f3d0">Billing &amp; Webhooks &gt; Retry Schedule</text>
-    <text x="504" y="208" fill="#cbd5e1">5 attempts (1s, 5s, 30s, 5m, 1h); HMAC-SHA256</text>
-    <text x="504" y="226" fill="#cbd5e1">header X-Signature; 4xx stops retry immediately.</text>
+      <rect x="510" y="138" width="426" height="114" rx="6" fill="#131d2e" stroke="#1e3a5f" stroke-width="1"/>
+      <text x="520" y="160" fill="#38bdf8" font-weight="700">[9.40]</text>
+      <text x="572" y="160" fill="#f8fafc" font-weight="600">kb/specs/billing.md:34-61</text>
+      <text x="520" y="182" fill="#a7f3d0">Billing &amp; Webhooks &gt; Retry Schedule</text>
+      <text x="520" y="204" fill="#cbd5e1">5 attempts (1s, 5s, 30s, 5m, 1h); HMAC-SHA256</text>
+      <text x="520" y="224" fill="#cbd5e1">header X-Signature; 4xx stops retry immediately.</text>
+      <text x="520" y="242" fill="#94a3b8">verified_commit: 7f83d10c2a19 · anchors: #VerifyHMAC</text>
 
-    <!-- Isolation proof -->
-    <text x="494" y="280" fill="#94a3b8" font-size="11.5" font-weight="600">WHAT THE AGENT DID NOT READ:</text>
-    <text x="494" y="304" fill="#34d399">✓</text>
-    <text x="512" y="304" fill="#cbd5e1">Resolved root ../../kb.yaml across nested .git</text>
-    <text x="494" y="326" fill="#34d399">✓</text>
-    <text x="512" y="326" fill="#cbd5e1">Skipped archive/reports/outage-2026-10-15.md</text>
-    <text x="494" y="348" fill="#34d399">✓</text>
-    <text x="512" y="348" fill="#cbd5e1">Overrode stale services/billing/README.md</text>
+      <!-- Isolation proof -->
+      <text x="510" y="284" fill="#94a3b8" font-size="11" font-weight="600">DETERMINISTIC GUARDRAILS:</text>
+      <text x="510" y="308" fill="#34d399">✓</text>
+      <text x="528" y="308" fill="#cbd5e1">Walked up across nested .git to root kb.yaml</text>
+      <text x="510" y="330" fill="#34d399">✓</text>
+      <text x="528" y="330" fill="#cbd5e1">Excluded archive/reports/outage-2026-10-15.md</text>
+      <text x="510" y="352" fill="#34d399">✓</text>
+      <text x="528" y="352" fill="#cbd5e1">Declaration-level #Symbol check (ignores comments)</text>
+      <text x="510" y="374" fill="#34d399">✓</text>
+      <text x="528" y="374" fill="#cbd5e1">Batched git log per repo · Works on Go 1.22+</text>
 
-    <rect x="494" y="368" width="422" height="34" rx="6" fill="#161f30" stroke="#263042" stroke-width="1"/>
-    <text x="506" y="390" fill="url(#accentGrad)" font-weight="700">14 ms · plain Markdown · git diff-able · 0 daemons</text>
+      <rect x="510" y="394" width="426" height="34" rx="6" fill="#161f30" stroke="#263042" stroke-width="1"/>
+      <text x="522" y="416" fill="url(#accentGrad)" font-weight="700">&lt; 40 ms search · plain Markdown · git diff-able · 0 daemons</text>
+    </g>
   </g>
 </svg>

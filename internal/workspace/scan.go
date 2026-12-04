@@ -291,9 +291,10 @@ func loadDocument(rootDir, relSlash string, external bool, fallbackKind enum.Kin
 		Status:       parsed.Status,
 		SupersededBy: parsed.SupersededBy,
 		Triggers:     parsed.Triggers,
-		Anchors:      parsed.Anchors,
-		VerifiedAt:   parsed.VerifiedAt,
-		SizeBytes:    info.Size(),
+		Anchors:        parsed.Anchors,
+		VerifiedAt:     parsed.VerifiedAt,
+		VerifiedCommit: parsed.VerifiedCommit,
+		SizeBytes:      info.Size(),
 		External:     external,
 		Sections:     parsed.Sections,
 	}, nil

@@ -182,6 +182,15 @@ func TestFullCLILifecycle(t *testing.T) {
 	require.Equal(t, 0, code, errOut)
 	assert.Contains(t, out, "errors: 0")
 
+	// 8e. kb stamp requires target or --all, and stamps specs cleanly
+	code, _, errOut = execCLI(ctx, "stamp", "--dir", root)
+	assert.Equal(t, 2, code)
+	assert.Contains(t, errOut, "usage: kb stamp")
+
+	code, out, errOut = execCLI(ctx, "stamp", "--all", "--dir", root)
+	require.Equal(t, 0, code, errOut)
+	assert.Contains(t, out, "stamped kb/specs/platform.md")
+
 	// 9. Broken frontmatter causes `kb index` and `kb check` to return exit code 1
 	badFile := filepath.Join(root, "kb", "decisions", "broken.md")
 	require.NoError(t, os.WriteFile(badFile, []byte("---\ntitle: [broken\n"), 0o644))

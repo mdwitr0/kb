@@ -190,6 +190,34 @@ func runSubprojects(ctx context.Context, args []string, stdout io.Writer, stderr
 	return 0
 }
 
+func runStamp(ctx context.Context, args []string, stdout io.Writer, stderr io.Writer) int {
+	fs := flag.NewFlagSet("stamp", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	dir := fs.String("dir", ".", "working directory inside project")
+	all := fs.Bool("all", false, "stamp all active specs and runbooks inside kb/")
+	if err := fs.Parse(reorderFlags(args, map[string]bool{"dir": true})); err != nil {
+		return 2
+	}
+	if !*all && len(fs.Args()) == 0 {
+		_, _ = fmt.Fprintln(stderr, "usage: kb stamp [--all] [domain-or-spec-path...]")
+		return 2
+	}
+	rootDir, cfg, err := resolveProject(*dir)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "error: %v\n", err)
+		return 1
+	}
+	updated, err := workspace.StampSpecs(ctx, rootDir, cfg, fs.Args(), *all, time.Now())
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "error: %v\n", err)
+		return 1
+	}
+	for _, rel := range updated {
+		_, _ = fmt.Fprintf(stdout, "stamped %s\n", rel)
+	}
+	return 0
+}
+
 func runContext(ctx context.Context, args []string, stdout io.Writer, stderr io.Writer) int {
 	fs := flag.NewFlagSet("context", flag.ContinueOnError)
 	fs.SetOutput(stderr)

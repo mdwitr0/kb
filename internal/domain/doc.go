@@ -19,9 +19,10 @@ type Document struct {
 	Status       enum.Status
 	SupersededBy string
 	Triggers     []string
-	Anchors      []string
-	VerifiedAt   string
-	SizeBytes    int64
+	Anchors        []string
+	VerifiedAt     string
+	VerifiedCommit map[string]string
+	SizeBytes      int64
 	External     bool
 	Sections     []Section
 }

@@ -10,6 +10,7 @@ anchors:
   - "internal/workspace/subprojects.go#DiscoverSubprojects"
   - "internal/workspace/init.go#Init"
 verified_at: 2026-12-04
+verified_commit: "6698ea96591b"
 ---
 
 # Zero-DB Storage and Root-Aggregated Multi-Repo Memory

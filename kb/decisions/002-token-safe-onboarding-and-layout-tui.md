@@ -10,6 +10,7 @@ anchors:
   - "internal/setup/keys.go#readKey"
   - "internal/workspace/onboard.go#EstimatedReadTokens"
 verified_at: 2026-12-04
+verified_commit: "6698ea96591b"
 ---
 
 # Token-Safe Onboarding Defaults and Layout-Independent TUI

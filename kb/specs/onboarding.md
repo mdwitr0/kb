@@ -12,6 +12,7 @@ anchors:
   - "internal/workspace/onboard.go#InspectForOnboarding"
   - "internal/workspace/onboard.go#RenderOnboardPrompt"
   - "internal/workspace/context.go#InspectPathContext"
+  - "internal/workspace/context-collect.go#collectScopedDriftLogs"
   - "internal/workspace/grill.go#InspectForGrill"
   - "internal/workspace/grill.go#RenderGrillPrompt"
   - "internal/setup/onboard.go#RunOnboardWizard"
@@ -19,6 +20,7 @@ anchors:
   - "test/e2e_test.go"
   - "Makefile"
 verified_at: 2026-12-04
+verified_commit: "6698ea96591b"
 ---
 
 # Onboarding & E2E Verification
@@ -53,7 +55,7 @@ verified_at: 2026-12-04
 
 - **Deterministic path slice (`InspectPathContext` in `internal/workspace/context.go`):**
   - Accepts one or more explicit relative/absolute paths inside `rootDir` (rejecting traversal outside root via `resolveTargetRelPath`; defaults to `StartDir` when invoked inside a nested subdirectory).
-  - Returns governing active `kb/` docs whose `anchors` overlap the requested path(s) (`pathsOverlap`), marks paths without an anchoring spec as `UNCOVERED`, filters `code-drift` and `anchor-*` findings strictly to the target path(s), extracts up to `5` recent git commits since `verified_at`, and lists matching `kb/inbox.md` notes, open `changes/*/delta.md` files, and local `.md` docs.
+  - Returns governing active `kb/` docs whose `anchors` overlap the requested path(s) (`pathsOverlap`), marks paths without an anchoring spec as `UNCOVERED`, filters `code-drift` and `anchor-*` findings strictly to the target path(s) via the shared SHA-cursor `driftEngine` (`Finding.Anchor` + `Finding.Commits`, guaranteeing identical results to `kb check`), and lists matching `kb/inbox.md` notes, open `changes/*/delta.md` files, and local `.md` docs.
 - **Zero-guessing start for `kb grill` (`internal/workspace/grill.go`):**
   - Instead of guessing natural-language intent via regex or dumping source file lists up front, `RenderGrillPrompt` provides a compact Project Map (`kb.yaml` domains, active `kb/` doc headers, nested subprojects / top-level dirs) plus the 4-phase protocol from `internal/i18n/assets/{en,ru}/grill-protocol.md` (embedding `FormatPathContext` directly only when `--path` was explicitly pinned).
   - Phase 1 instructs the agent to map the user's words to the exact service directory and invoke `kb context <resolved-path>`; Phase 2 performs silent code-vs-doc recon inside that path; Phase 3 asks **one evidence-backed `path:line` question per turn**; Phase 4 splits confirmed answers into `kb/specs/<domain>.md`, `kb/decisions/`, and `changes/<slug>/delta.md` (`kb change new`).
