@@ -9,6 +9,7 @@
 [![Release](https://img.shields.io/github/v/release/mdwitr0/kb)](https://github.com/mdwitr0/kb/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![llms.txt](https://img.shields.io/badge/llms.txt-ready-10b981.svg)](./llms.txt)
+[![ANTHROPIC | SHIT COMPANY](https://mdwit.dev/anthropic-shit-company.svg)](https://mdwit.dev/anthropic/?lang=ru)
 
 **[English](./README.md) · [Русская документация](./README.ru.md) · [llms.txt](./llms.txt)**
 
